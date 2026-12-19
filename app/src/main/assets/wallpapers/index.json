@@ -1,0 +1,112 @@
+[
+  {
+    "id": "snow_dusk",
+    "name": "Dusk Summit",
+    "theme": "Snow Peaks",
+    "bg": "wallpapers/snow_dusk_bg.webp",
+    "fg": "wallpapers/snow_dusk_fg.webp"
+  },
+  {
+    "id": "snow_dawn",
+    "name": "Glacier Dawn",
+    "theme": "Snow Peaks",
+    "bg": "wallpapers/snow_dawn_bg.webp",
+    "fg": "wallpapers/snow_dawn_fg.webp"
+  },
+  {
+    "id": "forest_emerald",
+    "name": "Emerald Mist",
+    "theme": "Misty Forest",
+    "bg": "wallpapers/forest_emerald_bg.webp",
+    "fg": "wallpapers/forest_emerald_fg.webp"
+  },
+  {
+    "id": "forest_amber",
+    "name": "Amber Morning",
+    "theme": "Misty Forest",
+    "bg": "wallpapers/forest_amber_bg.webp",
+    "fg": "wallpapers/forest_amber_fg.webp"
+  },
+  {
+    "id": "city_neon",
+    "name": "Neon Skyline",
+    "theme": "City Night",
+    "bg": "wallpapers/city_neon_bg.webp",
+    "fg": "wallpapers/city_neon_fg.webp"
+  },
+  {
+    "id": "city_blue",
+    "name": "Blue Hour",
+    "theme": "City Night",
+    "bg": "wallpapers/city_blue_bg.webp",
+    "fg": "wallpapers/city_blue_fg.webp"
+  },
+  {
+    "id": "dunes_sunset",
+    "name": "Golden Dunes",
+    "theme": "Desert Dunes",
+    "bg": "wallpapers/dunes_sunset_bg.webp",
+    "fg": "wallpapers/dunes_sunset_fg.webp"
+  },
+  {
+    "id": "dunes_night",
+    "name": "Midnight Dunes",
+    "theme": "Desert Dunes",
+    "bg": "wallpapers/dunes_night_bg.webp",
+    "fg": "wallpapers/dunes_night_fg.webp"
+  },
+  {
+    "id": "cosmos_blackhole",
+    "name": "Event Horizon",
+    "theme": "Cosmos",
+    "bg": "wallpapers/cosmos_blackhole_bg.webp"
+  },
+  {
+    "id": "cosmos_earth",
+    "name": "Lone Horizon",
+    "theme": "Cosmos",
+    "bg": "wallpapers/cosmos_earth_bg.webp"
+  },
+  {
+    "id": "calm_pebbles",
+    "name": "Still Cairn",
+    "theme": "Stillness",
+    "bg": "wallpapers/calm_pebbles_bg.webp",
+    "fg": "wallpapers/calm_pebbles_fg.webp"
+  },
+  {
+    "id": "bloom_sunflowers",
+    "name": "Sunflower Field",
+    "theme": "Bloom",
+    "bg": "wallpapers/bloom_sunflowers_bg.webp",
+    "fg": "wallpapers/bloom_sunflowers_fg.webp"
+  },
+  {
+    "id": "city_chicago",
+    "name": "Chicago Dawn",
+    "theme": "City",
+    "bg": "wallpapers/city_chicago_bg.webp",
+    "fg": "wallpapers/city_chicago_fg.webp"
+  },
+  {
+    "id": "city_newyork",
+    "name": "Manhattan",
+    "theme": "City",
+    "bg": "wallpapers/city_newyork_bg.webp",
+    "fg": "wallpapers/city_newyork_fg.webp"
+  },
+  {
+    "id": "peaks_himalaya",
+    "name": "Himalayan Dusk",
+    "theme": "Peaks",
+    "bg": "wallpapers/peaks_himalaya_bg.webp",
+    "fg": "wallpapers/peaks_himalaya_fg.webp"
+  },
+  {
+    "id": "peaks_sunset",
+    "name": "Alpenglow",
+    "theme": "Peaks",
+    "bg": "wallpapers/peaks_sunset_bg.webp",
+    "fg": "wallpapers/peaks_sunset_fg.webp"
+  }
+]
