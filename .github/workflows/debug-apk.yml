@@ -17,7 +17,16 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
       - name: Build debug APK
-        run: ./gradlew assembleDebug --no-daemon
+        run: |
+          set +e
+          ./gradlew assembleDebug --no-daemon --console=plain > build.log 2>&1
+          code=$?
+          tail -n 5 build.log
+          if [ $code -ne 0 ]; then
+            MSG=$(grep -E '^e: |What went wrong|error:|Execution failed|Unresolved|AAPT' -A3 build.log | head -150 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error title=Build errors::$MSG"
+          fi
+          exit $code
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
