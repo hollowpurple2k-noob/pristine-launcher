@@ -35,16 +35,16 @@ fun Modifier.liquidGlass(
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        Color.White.copy(alpha = 0.14f),
-                        Color.White.copy(alpha = 0.04f),
-                        Color.White.copy(alpha = 0.08f),
+                        Color.White.copy(alpha = 0.20f),
+                        Color.White.copy(alpha = 0.05f),
+                        Color.White.copy(alpha = 0.11f),
                     )
                 )
             )
             .drawBehind {
                 drawRect(
                     Brush.radialGradient(
-                        listOf(Color.White.copy(alpha = 0.20f), Color.Transparent),
+                        listOf(Color.White.copy(alpha = 0.28f), Color.Transparent),
                         center = Offset(size.width * 0.15f, -size.height * 0.1f),
                         radius = size.width * 0.55f,
                     )
@@ -54,9 +54,9 @@ fun Modifier.liquidGlass(
                 1.2.dp,
                 Brush.linearGradient(
                     listOf(
-                        Color.White.copy(alpha = 0.65f),
-                        Color.White.copy(alpha = 0.08f),
-                        Color.White.copy(alpha = 0.30f),
+                        Color.White.copy(alpha = 0.85f),
+                        Color.White.copy(alpha = 0.10f),
+                        Color.White.copy(alpha = 0.45f),
                     )
                 ),
                 shape,

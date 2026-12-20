@@ -131,6 +131,7 @@ fun AppCard(
             focusedGlow = Glow(elevationColor = Color.Black.copy(alpha = 0.5f), elevation = 8.dp)
         ),
         border = ClickableSurfaceDefaults.border(
+            border = Border(BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)), shape = cardShape),
             // Thin accent ring on focus (thicker while dragging in move mode).
             focusedBorder = Border(
                 BorderStroke(if (isMoving) 3.dp else 1.5.dp, if (isMoving) accent else Color.White.copy(alpha = 0.9f)),

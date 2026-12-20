@@ -606,7 +606,14 @@ fun LauncherApp(rescanTick: Int) {
     }
     val depthEntry = remember(config.depthWall) { DepthWallpapers.find(context, config.depthWall) }
     val depthBg by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, depthEntry) {
-        value = withContext(Dispatchers.IO) { DepthWallpapers.load(context, depthEntry?.bg, 1920) }
+        value = null
+        if (depthEntry != null) {
+            val bmp = withContext(Dispatchers.IO) { DepthWallpapers.load(context, depthEntry.bg, 1280) }
+            value = bmp
+            if (bmp == null) {
+                Actions.toast(context, "Couldn't load that depth wallpaper (see Export log)")
+            }
+        }
     }
 
     val corner: Dp = CORNER_RADII[config.cornerRadius.coerceIn(0, CORNER_RADII.size - 1)]

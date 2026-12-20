@@ -58,8 +58,8 @@ object PerfTier {
         val lowRam = am?.isLowRamDevice == true
         val mem = am?.memoryClass ?: 128
         val lvl = when {
-            lowRam || mem <= 96 || Build.VERSION.SDK_INT < 24 -> Level.LOW
-            mem <= 192 || Build.VERSION.SDK_INT < 29 -> Level.MID
+            Build.VERSION.SDK_INT < 23 -> Level.LOW
+            lowRam || mem <= 192 || Build.VERSION.SDK_INT < 29 -> Level.MID
             else -> Level.HIGH
         }
         AppLog.i("PerfTier", "tier=$lvl (lowRam=$lowRam, heap=${mem}MB, API ${Build.VERSION.SDK_INT})")

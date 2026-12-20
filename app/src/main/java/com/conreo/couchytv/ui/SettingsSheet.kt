@@ -180,12 +180,18 @@ fun SettingsSheet(
         // dialog's LocalConfiguration is the real (unscaled) device width.
         ScaledUi(uiScaleFactor(config.uiScale, androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp)) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
+            val glassFancy = rememberFancy()
             Surface(
                 shape = RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp),
-                colors = SurfaceDefaults.colors(containerColor = Color(0xE6101216)),
+                colors = SurfaceDefaults.colors(containerColor = Color.Transparent),
                 modifier = Modifier
                     .width(440.dp)
-                    .fillMaxHeight(),
+                    .fillMaxHeight()
+                    .liquidGlass(
+                        RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp),
+                        glassFancy,
+                        base = Color.Black.copy(alpha = 0.52f),
+                    ),
             ) {
                 // Slide left when entering a sub-screen, right when going back
                 // to Main (the root); cross-fade so it never looks abrupt.

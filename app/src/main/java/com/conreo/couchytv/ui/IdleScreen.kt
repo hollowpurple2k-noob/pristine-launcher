@@ -92,7 +92,18 @@ object DepthWallpapers {
                 inSampleSize = sample
                 inPreferredConfig = Bitmap.Config.ARGB_8888
             }
-            context.assets.open(path).use { BitmapFactory.decodeStream(it, null, opts) }?.asImageBitmap()
+            var bmp = context.assets.open(path).use { BitmapFactory.decodeStream(it, null, opts) }
+                ?: error("decode returned null for $path")
+            // Budget TV GPUs choke on big textures: keep them at most maxWidth wide.
+            if (bmp.width > maxWidth) {
+                val h = (bmp.height * (maxWidth / bmp.width.toFloat())).toInt().coerceAtLeast(1)
+                val scaled = Bitmap.createScaledBitmap(bmp, maxWidth, h, true)
+                if (scaled !== bmp) bmp.recycle()
+                bmp = scaled
+            }
+            bmp.prepareToDraw()
+            AppLog.i("DepthWallpapers", "loaded $path as ${bmp.width}x${bmp.height}")
+            bmp.asImageBitmap()
         }.onFailure { AppLog.e("DepthWallpapers", "failed to load $path", it) }.getOrNull()
     }
 }
@@ -112,10 +123,10 @@ fun IdleScreen(
 ) {
     val context = LocalContext.current
     val bg by produceState<ImageBitmap?>(null, entry) {
-        value = withContext(Dispatchers.IO) { DepthWallpapers.load(context, entry?.bg, 1920) }
+        value = withContext(Dispatchers.IO) { DepthWallpapers.load(context, entry?.bg, 1280) }
     }
     val fg by produceState<ImageBitmap?>(null, entry) {
-        value = withContext(Dispatchers.IO) { DepthWallpapers.load(context, entry?.fg, 1920) }
+        value = withContext(Dispatchers.IO) { DepthWallpapers.load(context, entry?.fg, 1280) }
     }
     val drift = rememberInfiniteTransition(label = "drift")
     val zoom by drift.animateFloat(
