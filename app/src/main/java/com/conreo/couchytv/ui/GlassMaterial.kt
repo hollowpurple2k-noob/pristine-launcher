@@ -9,10 +9,11 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.drawOutline
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -68,10 +69,11 @@ fun Modifier.glass(
             val f = focus()
             val boost = if (Perf.enhanced) 1.15f else 1f
             val outline = shape.createOutline(size, layoutDirection, this)
+            val path = outlinePath(outline)
 
-            drawOutline(outline, baseColor.copy(alpha = ((baseAlpha ?: profile.base) * s).coerceIn(0f, 0.9f)))
-            drawOutline(
-                outline,
+            drawPath(path, baseColor.copy(alpha = ((baseAlpha ?: profile.base) * s).coerceIn(0f, 0.9f)))
+            drawPath(
+                path,
                 Brush.verticalGradient(
                     listOf(
                         Color.White.copy(alpha = (profile.sheenTop * s).coerceIn(0f, 1f)),
@@ -104,8 +106,8 @@ fun Modifier.glass(
                 )
             }
             // Luminous inner edge (the visible half of a centred stroke).
-            drawOutline(
-                outline,
+            drawPath(
+                path,
                 Brush.linearGradient(
                     listOf(
                         Color.White.copy(alpha = (profile.rimStrong * 0.55f * (1f + 0.4f * f)).coerceIn(0f, 1f)),
@@ -116,8 +118,8 @@ fun Modifier.glass(
                 style = Stroke(width = profile.thickness.dp.toPx() * 2f),
             )
             // Crisp outer rim.
-            drawOutline(
-                outline,
+            drawPath(
+                path,
                 Brush.linearGradient(
                     listOf(
                         Color.White.copy(alpha = (profile.rimStrong * (1f + 0.3f * f)).coerceIn(0f, 1f)),
@@ -128,4 +130,10 @@ fun Modifier.glass(
                 style = Stroke(width = 1.2.dp.toPx()),
             )
         }
+}
+
+private fun outlinePath(outline: Outline): Path = when (outline) {
+    is Outline.Rectangle -> Path().apply { addRect(outline.rect) }
+    is Outline.Rounded -> Path().apply { addRoundRect(outline.roundRect) }
+    is Outline.Generic -> outline.path
 }
