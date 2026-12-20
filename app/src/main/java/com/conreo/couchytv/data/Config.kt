@@ -50,6 +50,24 @@ data class LauncherConfig(
     val parallax: Boolean = true,
     /** Big clock behind the subject on the home screen (needs a depth wallpaper). */
     val depthClock: Boolean = true,
+    /** Clock look: 0 classic, 1 stretch (Apple-inspired), 2 tall, 3 duo (original) */
+    val clockStyle: Int = 1,
+    /** 0..3 = S, M, L, XL */
+    val clockSize: Int = 1,
+    /** 0 = style default, 1 light, 2 regular, 3 heavy */
+    val clockWeight: Int = 0,
+    /** 0..2 = normal, tall, extra tall (stretch / tall styles) */
+    val clockStretch: Int = 1,
+    /** 0 white, 1 wallpaper colour, 2 gold, 3 ice */
+    val clockColor: Int = 0,
+    val clockGlass: Boolean = true,
+    /** 0 = style default, 1 = stacked (hours over minutes), 2 = one line */
+    val clockLayout: Int = 0,
+    /** 0 = follow the TV, 1 = 12 hour, 2 = 24 hour */
+    val clockHours: Int = 0,
+    val clockDate: Boolean = true,
+    /** 0 = automatic (behind the subject), 1 high, 2 middle, 3 low */
+    val clockPos: Int = 0,
     /** packages seen on the last scan — new installs are auto-added to the first section */
     val knownApps: Set<String> = emptySet(),
     val wallpaper: Int = 1, // Aurora

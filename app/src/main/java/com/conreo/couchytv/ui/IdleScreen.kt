@@ -105,8 +105,7 @@ object DepthWallpapers {
  */
 @Composable
 fun IdleScreen(
-    time: String,
-    date: String,
+    clock: ClockSpec,
     layers: DepthLayers?,
     presetBrush: Brush,
     modifier: Modifier = Modifier,
@@ -122,8 +121,7 @@ fun IdleScreen(
         if (layers != null) {
             DepthWallpaper(
                 layers = layers,
-                time = time,
-                date = date,
+                clock = clock,
                 showClock = true,
                 bigClock = true,
                 zoom = { zoom },
@@ -141,31 +139,8 @@ fun IdleScreen(
                 Modifier.fillMaxSize().padding(top = 96.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                ClockText(time, date, big = true)
+                StyledClock(clock, boost = 1.15f)
             }
         }
-    }
-}
-
-@Composable
-internal fun ClockText(time: String, date: String, big: Boolean) {
-    Text(
-        time,
-        style = TextStyle(
-            fontFamily = Inter,
-            fontSize = if (big) 190.sp else 150.sp,
-            fontWeight = FontWeight.Light,
-            letterSpacing = (-4).sp,
-            fontFeatureSettings = "tnum",
-            shadow = Shadow(Color.Black.copy(alpha = 0.25f), Offset(0f, 6f), 24f),
-        ),
-        color = Color.White.copy(alpha = 0.88f),
-    )
-    if (date.isNotEmpty()) {
-        Text(
-            date,
-            style = TextStyle(fontFamily = Inter, fontSize = 30.sp, fontWeight = FontWeight.Normal),
-            color = Color.White.copy(alpha = 0.75f),
-        )
     }
 }

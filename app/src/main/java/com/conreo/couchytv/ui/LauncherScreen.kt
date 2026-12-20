@@ -577,6 +577,7 @@ fun LauncherApp(rescanTick: Int) {
     var showQuick by remember { mutableStateOf(false) }
     var showSearch by remember { mutableStateOf(false) }
     var showExperience by remember { mutableStateOf(false) }
+    var showClockSheet by remember { mutableStateOf(false) }
     var idle by remember { mutableStateOf(false) }
     var idleWakeTick by remember { mutableIntStateOf(0) }
     var lastInput by remember { mutableLongStateOf(android.os.SystemClock.uptimeMillis()) }
@@ -589,7 +590,7 @@ fun LauncherApp(rescanTick: Int) {
         if (config.idleMinutes <= 0 || idle) return@LaunchedEffect
         while (true) {
             delay(5_000)
-            val busy = showSettings || menuFor != null || showQuick || showSearch || showExperience
+            val busy = showSettings || menuFor != null || showQuick || showSearch || showExperience || showClockSheet
             val now = android.os.SystemClock.uptimeMillis()
             if (busy) { lastInput = now; continue }
             if (now - lastInput > config.idleMinutes * 60_000L) {
@@ -696,8 +697,7 @@ fun LauncherApp(rescanTick: Int) {
                 ) { l ->
                     DepthWallpaper(
                         layers = l,
-                        time = time,
-                        date = date,
+                        clock = config.clockSpec(),
                         showClock = config.depthClock,
                         parallax = { kick.value },
                     )
@@ -1021,7 +1021,16 @@ fun LauncherApp(rescanTick: Int) {
                     store = store,
                     accent = accent,
                     onIdleNow = { idle = true },
+                    onClock = { showClockSheet = true },
                     onDismiss = { showExperience = false },
+                )
+            }
+            if (showClockSheet) {
+                ClockSheet(
+                    config = config,
+                    store = store,
+                    accent = accent,
+                    onDismiss = { showClockSheet = false },
                 )
             }
             if (showQuick) {
@@ -1048,7 +1057,7 @@ fun LauncherApp(rescanTick: Int) {
                 enter = fadeIn(tween(1200)),
                 exit = fadeOut(tween(450)),
             ) {
-                IdleScreen(time = time, date = date, layers = depthLayers, presetBrush = presetBrush)
+                IdleScreen(clock = config.clockSpec(), layers = depthLayers, presetBrush = presetBrush)
             }
         }
     }

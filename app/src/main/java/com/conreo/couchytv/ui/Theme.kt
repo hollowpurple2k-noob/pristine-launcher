@@ -46,10 +46,12 @@ fun tileColor(pkg: String): Color {
 
 /** Inter (SIL OFL), subset to Latin / Cyrillic / Greek. Other scripts fall back to the system font. */
 val Inter: FontFamily = FontFamily(
+    Font(R.font.inter_thin, FontWeight.Thin),
     Font(R.font.inter_light, FontWeight.Light),
     Font(R.font.inter_regular, FontWeight.Normal),
     Font(R.font.inter_medium, FontWeight.Medium),
     Font(R.font.inter_semibold, FontWeight.SemiBold),
+    Font(R.font.inter_black, FontWeight.Black),
 )
 
 private fun interTypography(): Typography {

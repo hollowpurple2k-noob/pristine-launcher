@@ -48,6 +48,7 @@ fun ExperienceSheet(
     store: ConfigStore,
     accent: Color,
     onIdleNow: () -> Unit,
+    onClock: () -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -103,6 +104,14 @@ fun ExperienceSheet(
                     save { it.copy(soundVolume = VOLUMES[i]) }
                     Sfx.tick()
                 },
+            )
+
+            GlassRow(
+                icon = AppIcons.Image,
+                label = stringResource(R.string.clock_customize),
+                sub = stringResource(R.string.clock_customize_sub),
+                accent = accent,
+                onClick = { onDismiss(); onClock() },
             )
 
             Label(stringResource(R.string.perf_title))

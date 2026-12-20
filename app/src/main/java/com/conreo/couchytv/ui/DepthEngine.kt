@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -21,15 +22,50 @@ import com.conreo.couchytv.diag.AppLog
 import kotlin.math.abs
 
 /** Everything needed to draw one depth wallpaper, prepared off the main thread. */
+internal const val GRID_W = 64
+internal const val GRID_H = 36
+
 data class DepthLayers(
     val id: String,
     val bg: ImageBitmap,
     val fg: ImageBitmap?,
-    /** Where the clock starts, as a fraction of the screen height (chosen from the cutout). */
-    val clockY: Float,
+    /** 64x36 alpha map of the cutout (null when there is no cutout). */
+    val alphaGrid: ByteArray?,
     /** Accent colour taken once from the wallpaper. */
     val ambient: Color,
-)
+) {
+    /**
+     * Best top position (fraction of screen height) for a clock that is [h] screen-heights tall:
+     * partly behind the subject so the depth effect shows, but never mostly hidden.
+     */
+    fun bestClockY(h: Float): Float {
+        val g = alphaGrid ?: return 0.10f
+        val x0 = (GRID_W * 0.2f).toInt()
+        val x1 = (GRID_W * 0.8f).toInt()
+        var best = 0.04f
+        var bestScore = Float.MAX_VALUE
+        val maxY = (0.92f - h).coerceAtLeast(0.02f)
+        var y = 0.02f
+        while (y <= maxY + 0.001f) {
+            val ya = (y * GRID_H).toInt().coerceIn(0, GRID_H - 1)
+            val yb = ((y + h) * GRID_H).toInt().coerceIn(ya + 1, GRID_H)
+            var sum = 0f
+            var cnt = 0
+            for (yy in ya until yb) for (xx in x0 until x1) {
+                sum += (g[yy * GRID_W + xx].toInt() and 0xFF) / 255f
+                cnt++
+            }
+            val cov = if (cnt == 0) 0f else sum / cnt
+            val score = abs(cov - 0.28f) + (if (cov > 0.55f) 1f else 0f) + y * 0.15f
+            if (score < bestScore) {
+                bestScore = score
+                best = y
+            }
+            y += 0.02f
+        }
+        return best
+    }
+}
 
 object DepthEngine {
     private const val TAG = "DepthEngine"
@@ -43,49 +79,21 @@ object DepthEngine {
             AppLog.w(TAG, "${entry.id}: foreground ${fg.width}x${fg.height} != background ${bg.width}x${bg.height}, ignoring cutout")
             fg = null
         }
-        val clockY = chooseClockY(fg)
+        val grid = buildAlphaGrid(fg)
         val ambient = ambientColor(bg)
-        AppLog.i(TAG, "${entry.id}: ready (cutout=${fg != null}, clockY=$clockY)")
-        return DepthLayers(entry.id, bg.asImageBitmap(), fg?.asImageBitmap(), clockY, ambient)
+        AppLog.i(TAG, "${entry.id}: ready (cutout=${fg != null})")
+        return DepthLayers(entry.id, bg.asImageBitmap(), fg?.asImageBitmap(), grid, ambient)
     }
 
-    /** Picks the clock height whose overlap with the subject is partial (readable, but behind it). */
-    private fun chooseClockY(fg: Bitmap?): Float {
-        if (fg == null) return 0.12f
+    private fun buildAlphaGrid(fg: Bitmap?): ByteArray? {
+        if (fg == null) return null
         return runCatching {
-            val gw = 64
-            val gh = 36
-            val small = Bitmap.createScaledBitmap(fg, gw, gh, true)
-            val px = IntArray(gw * gh)
-            small.getPixels(px, 0, gw, 0, 0, gw, gh)
+            val small = Bitmap.createScaledBitmap(fg, GRID_W, GRID_H, true)
+            val px = IntArray(GRID_W * GRID_H)
+            small.getPixels(px, 0, GRID_W, 0, 0, GRID_W, GRID_H)
             if (small !== fg) small.recycle()
-
-            fun coverage(y0: Float): Float {
-                val x0 = (gw * 0.2f).toInt()
-                val x1 = (gw * 0.8f).toInt()
-                val ya = (y0 * gh).toInt().coerceIn(0, gh - 1)
-                val yb = ((y0 + 0.26f) * gh).toInt().coerceIn(ya + 1, gh)
-                var sum = 0f
-                var cnt = 0
-                for (y in ya until yb) for (x in x0 until x1) {
-                    sum += (px[y * gw + x] ushr 24) / 255f
-                    cnt++
-                }
-                return if (cnt == 0) 0f else sum / cnt
-            }
-
-            var best = 0.12f
-            var bestScore = Float.MAX_VALUE
-            for (c in floatArrayOf(0.06f, 0.12f, 0.18f, 0.26f)) {
-                val cov = coverage(c)
-                val score = abs(cov - 0.28f) + (if (cov > 0.55f) 1f else 0f)
-                if (score < bestScore) {
-                    bestScore = score
-                    best = c
-                }
-            }
-            best
-        }.getOrDefault(0.12f)
+            ByteArray(px.size) { i -> (px[i] ushr 24).toByte() }
+        }.getOrNull()
     }
 
     private fun ambientColor(bg: Bitmap): Color = runCatching {
@@ -124,8 +132,7 @@ object DepthEngine {
 @Composable
 fun DepthWallpaper(
     layers: DepthLayers,
-    time: String,
-    date: String,
+    clock: ClockSpec,
     showClock: Boolean,
     modifier: Modifier = Modifier,
     bigClock: Boolean = false,
@@ -133,7 +140,15 @@ fun DepthWallpaper(
     parallax: () -> Float = { 0f },
 ) {
     BoxWithConstraints(modifier.fillMaxSize().background(Color.Black)) {
-        val top = maxHeight * layers.clockY
+        val autoY = remember(layers, clock.style, clock.size, clock.layout, clock.stretch, clock.date) {
+            layers.bestClockY(clock.heightFrac())
+        }
+        val topFrac = when (clock.pos) {
+            1 -> 0.03f
+            2 -> 0.15f
+            3 -> 0.30f
+            else -> autoY
+        }
         Image(
             bitmap = layers.bg,
             contentDescription = null,
@@ -147,10 +162,10 @@ fun DepthWallpaper(
         )
         if (showClock) {
             Column(
-                Modifier.fillMaxSize().padding(top = top),
+                Modifier.fillMaxSize().padding(top = maxHeight * topFrac),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                ClockText(time, date, big = bigClock)
+                StyledClock(clock, boost = if (bigClock) 1.15f else 1f)
             }
         }
         val fg = layers.fg
