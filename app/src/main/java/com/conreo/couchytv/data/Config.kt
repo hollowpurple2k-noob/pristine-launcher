@@ -43,6 +43,13 @@ data class LauncherConfig(
     val idleMinutes: Int = 5,
     /** id of a depth wallpaper from assets/wallpapers/index.json; empty = off */
     val depthWall: String = "",
+    /** 0 = auto (measured), 1 = light, 2 = balanced, 3 = enhanced */
+    val perfMode: Int = 0,
+    /** 0 = soft, 1 = normal, 2 = strong */
+    val glassStrength: Int = 1,
+    val parallax: Boolean = true,
+    /** Big clock behind the subject on the home screen (needs a depth wallpaper). */
+    val depthClock: Boolean = true,
     /** packages seen on the last scan — new installs are auto-added to the first section */
     val knownApps: Set<String> = emptySet(),
     val wallpaper: Int = 1, // Aurora

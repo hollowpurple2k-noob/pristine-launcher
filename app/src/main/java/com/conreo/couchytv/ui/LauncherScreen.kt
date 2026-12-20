@@ -605,16 +605,25 @@ fun LauncherApp(rescanTick: Int) {
         wake.animateTo(1f, tween(800, easing = FastOutSlowInEasing))
     }
     val depthEntry = remember(config.depthWall) { DepthWallpapers.find(context, config.depthWall) }
-    val depthBg by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, depthEntry) {
-        value = null
-        if (depthEntry != null) {
-            val bmp = withContext(Dispatchers.IO) { DepthWallpapers.load(context, depthEntry.bg, 1280) }
-            value = bmp
-            if (bmp == null) {
+    // The previous wallpaper stays on screen until the next one is fully decoded.
+    val depthLayers by produceState<DepthLayers?>(null, depthEntry) {
+        if (depthEntry == null) {
+            value = null
+        } else {
+            val l = withContext(Dispatchers.IO) { DepthEngine.load(context, depthEntry, 1280) }
+            if (l == null) {
                 Actions.toast(context, "Couldn't load that depth wallpaper (see Export log)")
             }
+            value = l
         }
     }
+    LaunchedEffect(depthLayers) { Ambient.color = depthLayers?.ambient }
+    LaunchedEffect(config.perfMode, config.glassStrength) {
+        Perf.mode = config.perfMode
+        GlassTuning.strength = GLASS_STRENGTHS[config.glassStrength.coerceIn(0, 2)]
+    }
+    // Depth parallax nudge: the two layers move slightly apart when you press Left/Right.
+    val kick = remember { androidx.compose.animation.core.Animatable(0f) }
 
     val corner: Dp = CORNER_RADII[config.cornerRadius.coerceIn(0, CORNER_RADII.size - 1)]
     Box(Modifier.fillMaxSize()) {
@@ -633,6 +642,18 @@ fun LauncherApp(rescanTick: Int) {
                             idleWakeTick++
                         }
                         return@onPreviewKeyEvent true
+                    }
+                    if (config.parallax && Perf.fancy &&
+                        event.type == KeyEventType.KeyDown &&
+                        event.nativeKeyEvent.repeatCount == 0 &&
+                        (event.key == Key.DirectionLeft || event.key == Key.DirectionRight)
+                    ) {
+                        val dir = if (event.key == Key.DirectionLeft) 1f else -1f
+                        scope.launch {
+                            // A new press cancels the previous nudge: input is never blocked.
+                            kick.animateTo(dir, androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 380f))
+                            kick.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.9f, stiffness = 50f))
+                        }
                     }
                     // MENU always opens launcher settings — the only entry point
                     // when the user hides the status bar.
@@ -666,14 +687,21 @@ fun LauncherApp(rescanTick: Int) {
             // Priority: built-in aerials > local video > photo > preset.
             val videoSpeed = VIDEO_SPEEDS[config.videoSpeed.coerceIn(0, VIDEO_SPEEDS.size - 1)]
             val aerial = aerialWallpaper
-            val depth = depthBg
-            if (depth != null) {
-                Image(
-                    bitmap = depth,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
+            val layers = depthLayers
+            if (layers != null) {
+                androidx.compose.animation.Crossfade(
+                    targetState = layers,
+                    animationSpec = tween(if (Perf.fancy) Tokens.CINEMATIC else Tokens.MICRO),
+                    label = "depthWallpaper",
+                ) { l ->
+                    DepthWallpaper(
+                        layers = l,
+                        time = time,
+                        date = date,
+                        showClock = config.depthClock,
+                        parallax = { kick.value },
+                    )
+                }
             } else if (aerial != null && net.connected && !aerialError) {
                 VideoWallpaper(
                     uri = aerial,
@@ -1020,7 +1048,7 @@ fun LauncherApp(rescanTick: Int) {
                 enter = fadeIn(tween(1200)),
                 exit = fadeOut(tween(450)),
             ) {
-                IdleScreen(time = time, date = date, entry = depthEntry, presetBrush = presetBrush)
+                IdleScreen(time = time, date = date, layers = depthLayers, presetBrush = presetBrush)
             }
         }
     }
@@ -1389,7 +1417,7 @@ private fun DockGlassPanel(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .liquidGlass(SmoothCornerShape(LocalCornerRadius.current + 14.dp), fancy)
+                    .liquidGlass(SmoothCornerShape(LocalCornerRadius.current + 14.dp), fancy, profile = GlassProfile.FLOATING)
             )
         }
         // Icons — on OPEN they vanish almost instantly (the rising grid takes

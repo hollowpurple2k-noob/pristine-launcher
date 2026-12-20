@@ -16,7 +16,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import com.conreo.couchytv.diag.AppLog
 import com.conreo.couchytv.diag.SafeMode
+import com.conreo.couchytv.ui.FrameMonitor
 import com.conreo.couchytv.ui.LauncherApp
+import com.conreo.couchytv.ui.Perf
+import com.conreo.couchytv.ui.PerfLevel
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
@@ -81,7 +84,30 @@ class MainActivity : ComponentActivity() {
         }, HEALTHY_AFTER_MS)
     }
 
+    private val frameMonitor by lazy { FrameMonitor(this) }
+
+    override fun onResume() {
+        super.onResume()
+        frameMonitor.start()
+    }
+
+    override fun onPause() {
+        frameMonitor.stop()
+        super.onPause()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
+            level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
+        ) {
+            AppLog.w("MainActivity", "low memory signal ($level): dropping to LIGHT effects")
+            Perf.autoLevel = PerfLevel.LIGHT
+        }
+    }
+
     override fun onDestroy() {
+        frameMonitor.release()
         unregisterReceiver(packageReceiver)
         super.onDestroy()
     }

@@ -45,7 +45,7 @@ fun StatusBar(
     // panel, corners follow the roundness setting.
     val cluster = if (glass) {
 Modifier
-            .liquidGlass(SmoothCornerShape(LocalCornerRadius.current), fancy)
+            .liquidGlass(SmoothCornerShape(LocalCornerRadius.current), fancy, profile = GlassProfile.THIN)
             .padding(horizontal = 12.dp, vertical = 4.dp)
     } else Modifier
     Row(

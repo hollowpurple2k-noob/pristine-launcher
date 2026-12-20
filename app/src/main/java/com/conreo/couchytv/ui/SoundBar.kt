@@ -122,7 +122,7 @@ fun PremiumVolumeBar(modifier: Modifier = Modifier) {
                     }
                 }
                 .focusable()
-                .liquidGlass(CircleShape, fancy)
+                .liquidGlass(CircleShape, fancy, profile = GlassProfile.THIN)
                 .then(if (focused) Modifier.border(1.5.dp, Color.White.copy(alpha = 0.85f), CircleShape) else Modifier)
                 .drawBehind {
                     val w = (size.width * frac).coerceAtLeast(size.height)

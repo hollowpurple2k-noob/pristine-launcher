@@ -74,7 +74,7 @@ fun ExperienceSheet(
                 .width(680.dp)
                 .growFromOrigin({ appear.value }, { center })
                 .onGloballyPositioned { center = it.boundsInWindow().center }
-                .liquidGlass(RoundedCornerShape(28.dp), fancy, base = Color.Black.copy(alpha = 0.45f))
+                .liquidGlass(RoundedCornerShape(28.dp), fancy, base = Color.Black.copy(alpha = 0.45f), profile = GlassProfile.THICK)
                 .verticalScroll(rememberScrollState())
                 .padding(26.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -103,6 +103,55 @@ fun ExperienceSheet(
                     save { it.copy(soundVolume = VOLUMES[i]) }
                     Sfx.tick()
                 },
+            )
+
+            Label(stringResource(R.string.perf_title))
+            GlideTabs(
+                items = listOf(
+                    stringResource(R.string.perf_auto),
+                    stringResource(R.string.perf_light),
+                    stringResource(R.string.perf_balanced),
+                    stringResource(R.string.perf_enhanced),
+                ),
+                selected = config.perfMode.coerceIn(0, 3),
+                onSelect = { i -> save { it.copy(perfMode = i) } },
+                itemWidth = 120.dp,
+            )
+            Text(
+                stringResource(
+                    R.string.perf_now,
+                    Perf.level.name.lowercase(),
+                    Perf.p90.toInt(),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.White.copy(alpha = 0.6f),
+                modifier = Modifier.padding(start = 4.dp),
+            )
+
+            Label(stringResource(R.string.glass_title))
+            GlideTabs(
+                items = listOf(
+                    stringResource(R.string.glass_soft),
+                    stringResource(R.string.glass_normal),
+                    stringResource(R.string.glass_strong),
+                ),
+                selected = config.glassStrength.coerceIn(0, 2),
+                onSelect = { i -> save { it.copy(glassStrength = i) } },
+            )
+
+            GlassRow(
+                icon = AppIcons.Image,
+                label = stringResource(R.string.exp_parallax),
+                sub = stringResource(if (config.parallax) R.string.quick_on else R.string.quick_off),
+                accent = accent,
+                onClick = { save { it.copy(parallax = !it.parallax) } },
+            )
+            GlassRow(
+                icon = AppIcons.Image,
+                label = stringResource(R.string.exp_depth_clock),
+                sub = stringResource(if (config.depthClock) R.string.quick_on else R.string.quick_off),
+                accent = accent,
+                onClick = { save { it.copy(depthClock = !it.depthClock) } },
             )
 
             Label(stringResource(R.string.exp_wake))

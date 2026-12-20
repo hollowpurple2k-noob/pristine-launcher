@@ -45,34 +45,16 @@ object MenuOrigin {
     fun set(cx: Float, cy: Float) { x = cx; y = cy }
 }
 
-/** LOW = plain translucent UI, MID/HIGH = full glass. Safe mode always forces LOW. */
-object PerfTier {
-    enum class Level { LOW, MID, HIGH }
-
-    @Volatile private var cached: Level? = null
-
-    fun level(context: Context): Level {
-        if (SafeMode.active) return Level.LOW
-        cached?.let { return it }
-        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
-        val lowRam = am?.isLowRamDevice == true
-        val mem = am?.memoryClass ?: 128
-        val lvl = when {
-            Build.VERSION.SDK_INT < 23 -> Level.LOW
-            lowRam || mem <= 192 || Build.VERSION.SDK_INT < 29 -> Level.MID
-            else -> Level.HIGH
-        }
-        AppLog.i("PerfTier", "tier=$lvl (lowRam=$lowRam, heap=${mem}MB, API ${Build.VERSION.SDK_INT})")
-        cached = lvl
-        return lvl
-    }
+/** Shared timings (ms) and easing for the whole launcher. */
+object Tokens {
+    const val MICRO = 150
+    const val UI = 280
+    const val CINEMATIC = 520
 }
 
+/** Reactive: recomposes when the active performance profile changes. */
 @Composable
-fun rememberFancy(): Boolean {
-    val c = LocalContext.current
-    return remember { PerfTier.level(c) != PerfTier.Level.LOW }
-}
+fun rememberFancy(): Boolean = Perf.fancy
 
 /**
  * Premium focus: a spring lift (scale + rise) with a soft accent bloom behind the item.

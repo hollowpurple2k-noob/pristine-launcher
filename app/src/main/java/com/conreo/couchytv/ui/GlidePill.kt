@@ -49,7 +49,7 @@ fun GlideTabs(
     )
     Box(
         modifier
-            .liquidGlass(CircleShape, fancy)
+            .liquidGlass(CircleShape, fancy, profile = GlassProfile.THIN)
             .padding(4.dp)
     ) {
         Box(
@@ -57,7 +57,7 @@ fun GlideTabs(
                 .offset(x = x)
                 .width(itemWidth)
                 .height(40.dp)
-                .liquidGlass(CircleShape, fancy, base = Color.White.copy(alpha = 0.18f))
+                .liquidGlass(CircleShape, fancy, base = Color.White.copy(alpha = 0.18f), profile = GlassProfile.INTERACTIVE)
         )
         Row {
             items.forEachIndexed { i, label ->

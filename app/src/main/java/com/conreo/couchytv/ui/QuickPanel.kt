@@ -78,7 +78,7 @@ fun QuickPanel(
                 .width(520.dp)
                 .growFromOrigin({ appear.value }, { center })
                 .onGloballyPositioned { center = it.boundsInWindow().center }
-                .liquidGlass(RoundedCornerShape(26.dp), fancy, base = Color.Black.copy(alpha = 0.42f))
+                .liquidGlass(RoundedCornerShape(26.dp), fancy, base = Color.Black.copy(alpha = 0.42f), profile = GlassProfile.THICK)
                 .padding(22.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {

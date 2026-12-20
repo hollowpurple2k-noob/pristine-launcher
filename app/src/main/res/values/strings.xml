@@ -240,4 +240,16 @@
     <string name="wizard_saver_grant" tools:ignore="MissingTranslation">Automatic setup needs a one-time permission. Run the first command below from a computer, then press Apply again.</string>
     <string name="wizard_saver_or" tools:ignore="MissingTranslation">Or set it directly with these commands:</string>
     <string name="wizard_saver_google" tools:ignore="MissingTranslation">Optional: turn off Google\'s ambient screen completely:</string>
+    <string name="perf_title" tools:ignore="MissingTranslation">Performance</string>
+    <string name="perf_auto" tools:ignore="MissingTranslation">Auto</string>
+    <string name="perf_light" tools:ignore="MissingTranslation">Light</string>
+    <string name="perf_balanced" tools:ignore="MissingTranslation">Balanced</string>
+    <string name="perf_enhanced" tools:ignore="MissingTranslation">Enhanced</string>
+    <string name="perf_now" tools:ignore="MissingTranslation">Now: %1$s, frame time p90 %2$d ms</string>
+    <string name="glass_title" tools:ignore="MissingTranslation">Glass strength</string>
+    <string name="glass_soft" tools:ignore="MissingTranslation">Soft</string>
+    <string name="glass_normal" tools:ignore="MissingTranslation">Normal</string>
+    <string name="glass_strong" tools:ignore="MissingTranslation">Strong</string>
+    <string name="exp_parallax" tools:ignore="MissingTranslation">Wallpaper parallax</string>
+    <string name="exp_depth_clock" tools:ignore="MissingTranslation">Clock behind the subject (home)</string>
 </resources>

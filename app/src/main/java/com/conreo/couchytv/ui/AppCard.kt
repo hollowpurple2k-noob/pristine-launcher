@@ -97,7 +97,7 @@ fun AppCard(
                 if (it.hasFocus && !focused) Sfx.tick()
                 focused = it.hasFocus
             }
-            .focusLift(focused, accent, glow = fancy)
+            .focusLift(focused, Ambient.color ?: accent, glow = fancy)
             .squishPress()
             .onPreviewKeyEvent { e ->
                 val select = e.key == Key.DirectionCenter || e.key == Key.Enter ||

@@ -93,7 +93,7 @@ fun SearchOverlay(
                         .width(width)
                         .height(56.dp)
                         .onGloballyPositioned { center = it.boundsInWindow().center }
-                        .liquidGlass(CircleShape, fancy, base = Color.Black.copy(alpha = 0.40f))
+                        .liquidGlass(CircleShape, fancy, base = Color.Black.copy(alpha = 0.40f), profile = GlassProfile.THIN)
                         .padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

@@ -120,7 +120,7 @@ private fun MenuDialog(
                 .width(320.dp)
                 .growFromOrigin({ appear.value }, { center })
                 .onGloballyPositioned { center = it.boundsInWindow().center }
-                .liquidGlass(RoundedCornerShape(24.dp), fancy, base = Color.Black.copy(alpha = 0.45f))
+                .liquidGlass(RoundedCornerShape(24.dp), fancy, base = Color.Black.copy(alpha = 0.45f), profile = GlassProfile.THICK)
                 .onPreviewKeyEvent { e ->
                     val select = e.key == Key.DirectionCenter || e.key == Key.Enter ||
                         e.key == Key.NumPadEnter
