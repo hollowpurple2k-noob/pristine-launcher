@@ -252,4 +252,39 @@
     <string name="glass_strong" tools:ignore="MissingTranslation">Strong</string>
     <string name="exp_parallax" tools:ignore="MissingTranslation">Wallpaper parallax</string>
     <string name="exp_depth_clock" tools:ignore="MissingTranslation">Clock behind the subject (home)</string>
+    <string name="clock_customize" tools:ignore="MissingTranslation">Customize clock</string>
+    <string name="clock_customize_sub" tools:ignore="MissingTranslation">Style, size, colour and layout of the big clock</string>
+    <string name="clock_title" tools:ignore="MissingTranslation">Clock</string>
+    <string name="clock_style" tools:ignore="MissingTranslation">Style</string>
+    <string name="clock_classic" tools:ignore="MissingTranslation">Classic</string>
+    <string name="clock_stretch" tools:ignore="MissingTranslation">Stretch</string>
+    <string name="clock_tall" tools:ignore="MissingTranslation">Tall</string>
+    <string name="clock_duo" tools:ignore="MissingTranslation">Duo</string>
+    <string name="clock_size" tools:ignore="MissingTranslation">Size</string>
+    <string name="clock_weight" tools:ignore="MissingTranslation">Weight</string>
+    <string name="clock_light" tools:ignore="MissingTranslation">Light</string>
+    <string name="clock_regular" tools:ignore="MissingTranslation">Regular</string>
+    <string name="clock_heavy" tools:ignore="MissingTranslation">Heavy</string>
+    <string name="clock_stretch_label" tools:ignore="MissingTranslation">Height (Stretch and Tall)</string>
+    <string name="clock_normal" tools:ignore="MissingTranslation">Normal</string>
+    <string name="clock_tall_opt" tools:ignore="MissingTranslation">Tall</string>
+    <string name="clock_xtall" tools:ignore="MissingTranslation">Extra tall</string>
+    <string name="clock_layout" tools:ignore="MissingTranslation">Layout</string>
+    <string name="clock_stacked" tools:ignore="MissingTranslation">Stacked</string>
+    <string name="clock_oneline" tools:ignore="MissingTranslation">One line</string>
+    <string name="clock_color" tools:ignore="MissingTranslation">Colour</string>
+    <string name="clock_white" tools:ignore="MissingTranslation">White</string>
+    <string name="clock_wallpaper" tools:ignore="MissingTranslation">Wallpaper</string>
+    <string name="clock_gold" tools:ignore="MissingTranslation">Gold</string>
+    <string name="clock_ice" tools:ignore="MissingTranslation">Ice</string>
+    <string name="clock_fill" tools:ignore="MissingTranslation">Fill</string>
+    <string name="clock_solid" tools:ignore="MissingTranslation">Solid</string>
+    <string name="clock_glass" tools:ignore="MissingTranslation">Glass</string>
+    <string name="clock_hours" tools:ignore="MissingTranslation">Hours</string>
+    <string name="clock_position" tools:ignore="MissingTranslation">Position</string>
+    <string name="clock_high" tools:ignore="MissingTranslation">High</string>
+    <string name="clock_middle" tools:ignore="MissingTranslation">Middle</string>
+    <string name="clock_low" tools:ignore="MissingTranslation">Low</string>
+    <string name="clock_show_date" tools:ignore="MissingTranslation">Show date</string>
+    <string name="clock_reset" tools:ignore="MissingTranslation">Reset clock</string>
 </resources>
