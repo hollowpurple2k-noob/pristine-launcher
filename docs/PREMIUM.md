@@ -22,3 +22,10 @@ What was added on top of Couchy Launcher:
 4. Add an entry to `wallpapers/index.json`: `{"id","name","theme","bg","fg"}`.
 
 - **Font:** Inter (SIL OFL, license in `docs/Inter-OFL-LICENSE.txt`), subset to Latin/Cyrillic/Greek, set as the app typography in `ui/Theme.kt`.
+
+## Cinematic pass (this build)
+- **Glass** (`ui/GlassMaterial.kt`): THIN / STANDARD / THICK / FLOATING / INTERACTIVE profiles, lighting only (no background sampling, so it stays correct when panels move).
+- **Depth engine** (`ui/DepthEngine.kt`): both layers share one crop; the clock position is chosen from the cutout; ambient colour is taken once and cached; wallpapers crossfade and the old one is freed.
+- **Performance** (`ui/PerfProfile.kt`): LIGHT / BALANCED / ENHANCED, auto-selected from measured frame times with hysteresis. Settings > Experience shows the live p90 frame time; the log records it.
+- **Parallax**: pressing Left/Right nudges the two wallpaper layers apart; a new press cancels the previous nudge.
+- **Tools**: `tools/make_depth_from_photo.py` turns one photo into a depth wallpaper. `docs/WALLPAPER_LIST.md` lists 20 photos to download.
