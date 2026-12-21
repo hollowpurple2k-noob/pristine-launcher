@@ -84,6 +84,14 @@ data class LauncherConfig(
     val accent: Int = 0,
     /** Derive the active accent from the selected depth wallpaper when available. */
     val dynamicTheme: Boolean = false,
+    /** Named home-screen snapshots, stored as serialised config documents. */
+    val profiles: Map<String, String> = emptyMap(),
+    val activeProfile: String = "Default",
+    /** Recent launch history (newest first), capped by the launcher. */
+    val recentApps: List<String> = emptyList(),
+    /** Rotate through built-in wallpapers while the launcher is idle. */
+    val wallpaperPlaylist: Boolean = false,
+    val wallpaperPlaylistMinutes: Int = 30,
     val h24: Boolean = true,
     val showHidden: Boolean = false,
     val setupDone: Boolean = false,
