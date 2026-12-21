@@ -17,8 +17,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
+import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.conreo.couchytv.notifications.NotificationFeed
 import java.text.SimpleDateFormat
@@ -41,7 +43,7 @@ fun NotificationCenterSheet(
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(24.dp),
-            color = Color(0xF21B1E24),
+            colors = SurfaceDefaults.colors(containerColor = Color(0xF21B1E24)),
             modifier = Modifier.width(680.dp),
         ) {
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -53,8 +55,8 @@ fun NotificationCenterSheet(
                     )
                     Surface(
                         onClick = onOpenSettings,
-                        shape = RoundedCornerShape(12.dp),
-                        color = accent.copy(alpha = 0.2f),
+                        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
+                        colors = ClickableSurfaceDefaults.colors(containerColor = accent.copy(alpha = 0.2f), focusedContainerColor = accent.copy(alpha = 0.35f)),
                     ) {
                         Text("Open notification access settings", color = Color.White, modifier = Modifier.padding(14.dp))
                     }
@@ -65,7 +67,7 @@ fun NotificationCenterSheet(
                         items(NotificationFeed.items, key = { it.key }) { item ->
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
-                                color = Color.White.copy(alpha = 0.07f),
+                                colors = SurfaceDefaults.colors(containerColor = Color.White.copy(alpha = 0.07f)),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Column(Modifier.padding(14.dp)) {
@@ -88,13 +90,13 @@ fun NotificationCenterSheet(
                     }
                     Surface(
                         onClick = { NotificationFeed.clear() },
-                        shape = RoundedCornerShape(12.dp),
-                        color = accent.copy(alpha = 0.18f),
+                        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
+                        colors = ClickableSurfaceDefaults.colors(containerColor = accent.copy(alpha = 0.18f), focusedContainerColor = accent.copy(alpha = 0.32f)),
                     ) {
                         Text("Clear launcher list", color = Color.White, modifier = Modifier.padding(12.dp))
                     }
                 }
-                Surface(onClick = onDismiss, shape = RoundedCornerShape(12.dp), color = Color.White.copy(alpha = 0.08f)) {
+                Surface(onClick = onDismiss, shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)), colors = ClickableSurfaceDefaults.colors(containerColor = Color.White.copy(alpha = 0.08f), focusedContainerColor = Color.White.copy(alpha = 0.2f))) {
                     Text("Close", color = Color.White, modifier = Modifier.padding(12.dp))
                 }
             }
