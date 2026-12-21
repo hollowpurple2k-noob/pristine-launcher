@@ -34,6 +34,7 @@ import androidx.core.content.ContextCompat
 import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
+import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import kotlin.math.sqrt
 
@@ -85,7 +86,7 @@ fun AudioVisualizerSheet(accent: Color, onDismiss: () -> Unit) {
     }
 
     Dialog(onDismissRequest = onDismiss) {
-        Surface(shape = RoundedCornerShape(24.dp), color = Color(0xF21B1E24), modifier = Modifier.width(640.dp)) {
+        Surface(shape = RoundedCornerShape(24.dp), colors = SurfaceDefaults.colors(containerColor = Color(0xF21B1E24)), modifier = Modifier.width(640.dp)) {
             Column(
                 Modifier.padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
