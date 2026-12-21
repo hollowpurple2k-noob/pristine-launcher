@@ -1,0 +1,28 @@
+name: Build Math Arena APK
+on:
+  push:
+    branches: [math-arena]
+    paths:
+      - "math-arena/**"
+      - ".github/workflows/math-arena.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Assemble debug APK
+        run: gradle -p math-arena :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: math-arena-debug-apk
+          path: math-arena/app/build/outputs/apk/debug/app-debug.apk
