@@ -676,6 +676,15 @@ fun LauncherApp(rescanTick: Int) {
                             kick.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.9f, stiffness = 50f))
                         }
                     }
+                    if (config.remoteShortcuts && movePkg == null && event.type == KeyEventType.KeyDown) {
+                        when (event.key) {
+                            Key.MediaPlayPause -> { showRecentApps = true; return@onPreviewKeyEvent true }
+                            Key.MediaStop -> { showNotifications = true; return@onPreviewKeyEvent true }
+                            Key.MediaNext -> { showQuick = true; return@onPreviewKeyEvent true }
+                            Key.MediaPrevious -> { showSearch = true; return@onPreviewKeyEvent true }
+                            else -> Unit
+                        }
+                    }
                     // MENU always opens launcher settings — the only entry point
                     // when the user hides the status bar.
                     if (event.type == KeyEventType.KeyDown && event.key == Key.Menu) {
