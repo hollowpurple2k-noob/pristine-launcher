@@ -55,6 +55,7 @@ fun QuickPanel(
     onNetwork: () -> Unit,
     onRecentApps: () -> Unit = {},
     onNotifications: () -> Unit = {},
+    onWeather: () -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val fancy = rememberFancy()
@@ -98,6 +99,13 @@ fun QuickPanel(
                 sub = stringResource(if (config.soundOn) R.string.quick_on else R.string.quick_off),
                 accent = accent,
                 onClick = { scope.launch { store.update { it.copy(soundOn = !it.soundOn) } } },
+            )
+            GlassRow(
+                icon = AppIcons.Image,
+                label = "Ambient weather",
+                sub = if (config.weatherEnabled) config.weatherCity else "Set a city",
+                accent = accent,
+                onClick = { onDismiss(); onWeather() },
             )
             GlassRow(
                 icon = AppIcons.Play,
