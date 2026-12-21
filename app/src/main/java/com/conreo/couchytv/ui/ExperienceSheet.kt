@@ -194,6 +194,20 @@ fun ExperienceSheet(
                 onClick = { onDismiss(); onIdleNow() },
             )
 
+            Label("WALLPAPER PLAYLIST")
+            GlassRow(
+                icon = AppIcons.Image,
+                label = "Automatic wallpaper rotation",
+                sub = if (config.wallpaperPlaylist) "On • every " + config.wallpaperPlaylistMinutes + " min" else "Off",
+                accent = accent,
+                onClick = { save { it.copy(wallpaperPlaylist = !it.wallpaperPlaylist) } },
+            )
+            GlideTabs(
+                items = listOf("15 min", "30 min", "60 min"),
+                selected = listOf(15, 30, 60).indexOf(config.wallpaperPlaylistMinutes).coerceAtLeast(0),
+                onSelect = { i -> save { it.copy(wallpaperPlaylistMinutes = listOf(15, 30, 60)[i]) } },
+                itemWidth = 110.dp,
+            )
             if (walls.isNotEmpty()) {
                 Label(stringResource(R.string.exp_depth))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
