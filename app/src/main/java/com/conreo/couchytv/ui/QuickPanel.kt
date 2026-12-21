@@ -100,6 +100,13 @@ fun QuickPanel(
                 onClick = { scope.launch { store.update { it.copy(soundOn = !it.soundOn) } } },
             )
             GlassRow(
+                icon = AppIcons.Play,
+                label = "Remote shortcuts",
+                sub = if (config.remoteShortcuts) "Media keys enabled" else "Disabled",
+                accent = accent,
+                onClick = { scope.launch { store.update { it.copy(remoteShortcuts = !it.remoteShortcuts) } } },
+            )
+            GlassRow(
                 icon = AppIcons.Info,
                 label = "Notification centre",
                 sub = "System notifications",
