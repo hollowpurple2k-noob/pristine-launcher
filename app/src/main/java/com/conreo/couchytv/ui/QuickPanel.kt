@@ -142,6 +142,7 @@ internal fun GlassRow(
                 focused = it.hasFocus
             }
             .focusLift(focused, accent, lift = 0.dp, scale = 1.02f, glow = false)
+            .microMotion(index = 21, active = focused)
             .squishPress(),
         shape = ClickableSurfaceDefaults.shape(shape),
         colors = ClickableSurfaceDefaults.colors(
