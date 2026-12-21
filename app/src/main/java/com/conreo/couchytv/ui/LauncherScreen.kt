@@ -357,6 +357,15 @@ fun LauncherApp(rescanTick: Int) {
         categorized.flatMap { it.second }.distinctBy { it.pkg }
     }
     val accent = if (config.dynamicTheme) Ambient.color ?: ACCENTS[config.accent.coerceIn(0, ACCENTS.size - 1)] else ACCENTS[config.accent.coerceIn(0, ACCENTS.size - 1)]
+    LaunchedEffect(config.wallpaperPlaylist, config.wallpaperPlaylistMinutes, config.useVideoWallpaper, config.useBuiltinAerials, config.useCustomWallpaper, config.depthWall) {
+        val plainPreset = !config.useVideoWallpaper && !config.useBuiltinAerials && !config.useCustomWallpaper && config.depthWall.isEmpty()
+        if (config.wallpaperPlaylist && plainPreset) {
+            while (true) {
+                delay(config.wallpaperPlaylistMinutes.coerceIn(5, 180) * 60_000L)
+                store.update { current -> current.copy(wallpaper = (current.wallpaper + 1) % WALLPAPERS.size) }
+            }
+        }
+    }
 
     // ----- display dimensions: size + spacing drive everything, columns
     // are always derived from available width (never a fixed count) -----
