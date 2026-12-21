@@ -309,6 +309,16 @@ fun LauncherApp(rescanTick: Int) {
             delay(60_000L - System.currentTimeMillis() % 60_000L + 50L)
         }
     }
+    val weatherNow by produceState<com.conreo.couchytv.data.WeatherNow?>(null, config.weatherEnabled, config.weatherCity, resumeTick) {
+        if (!config.weatherEnabled || config.weatherCity.isBlank()) {
+            value = null
+            return@produceState
+        }
+        while (true) {
+            value = withContext(Dispatchers.IO) { com.conreo.couchytv.data.WeatherRepository.fetch(config.weatherCity) }
+            delay(30 * 60_000L)
+        }
+    }
     val date by produceState(initialValue = "", config.dateFormat, locale, resumeTick) {
         val pattern = com.conreo.couchytv.data.DATE_FORMATS
             .getOrElse(config.dateFormat) { "" }
@@ -345,6 +355,7 @@ fun LauncherApp(rescanTick: Int) {
     var showSettings by remember { mutableStateOf(false) }
     var showRecentApps by remember { mutableStateOf(false) }
     var showNotifications by remember { mutableStateOf(false) }
+    var showWeather by remember { mutableStateOf(false) }
 
     fun launchTracked(app: AppEntry) {
         scope.launch {
@@ -843,6 +854,7 @@ fun LauncherApp(rescanTick: Int) {
                         net = net,
                         time = time,
                         date = date,
+                        weather = weatherNow?.let { it.temperatureC.toString() + "°  " + it.description }.orEmpty(),
                         showVpn = config.showVpnButton,
                         glass = config.statusBarGlass,
                         onVpnClick = {
@@ -1072,7 +1084,16 @@ fun LauncherApp(rescanTick: Int) {
                     onNetwork = { Actions.openNetworkSettings(context) },
                     onRecentApps = { showRecentApps = true },
                     onNotifications = { showNotifications = true },
+                    onWeather = { showWeather = true },
                     onDismiss = { showQuick = false },
+                )
+            }
+            if (showWeather) {
+                WeatherSheet(
+                    currentCity = config.weatherCity,
+                    enabled = config.weatherEnabled,
+                    onSave = { city, enabled -> scope.launch { store.update { it.copy(weatherCity = city, weatherEnabled = enabled) } } },
+                    onDismiss = { showWeather = false },
                 )
             }
             if (showNotifications) {
