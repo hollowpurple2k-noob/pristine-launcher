@@ -92,6 +92,8 @@ data class LauncherConfig(
     /** Rotate through built-in wallpapers while the launcher is idle. */
     val wallpaperPlaylist: Boolean = false,
     val wallpaperPlaylistMinutes: Int = 30,
+    /** Media-key shortcuts for the remote control. */
+    val remoteShortcuts: Boolean = true,
     val h24: Boolean = true,
     val showHidden: Boolean = false,
     val setupDone: Boolean = false,
