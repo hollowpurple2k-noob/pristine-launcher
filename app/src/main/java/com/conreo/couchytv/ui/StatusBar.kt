@@ -32,6 +32,7 @@ fun StatusBar(
     net: NetStatus,
     time: String,
     date: String,
+    weather: String = "",
     showVpn: Boolean,
     glass: Boolean,
     onVpnClick: () -> Unit,
@@ -97,6 +98,9 @@ Modifier
             contentDescription = stringResource(R.string.cd_settings),
             onClick = onSettingsClick,
         )
+        if (weather.isNotEmpty()) {
+            Text(weather, style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.82f), modifier = Modifier.padding(start = 8.dp))
+        }
         if (date.isNotEmpty()) {
             Text(
                 text = date,
