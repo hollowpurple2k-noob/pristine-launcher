@@ -53,6 +53,10 @@ fun QuickPanel(
     onIdleNow: () -> Unit,
     onOpenSettings: () -> Unit,
     onNetwork: () -> Unit,
+    onRecentApps: () -> Unit = {},
+    onNotifications: () -> Unit = {},
+    onWeather: () -> Unit = {},
+    onAudioVisualizer: () -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val fancy = rememberFancy()
@@ -96,6 +100,48 @@ fun QuickPanel(
                 sub = stringResource(if (config.soundOn) R.string.quick_on else R.string.quick_off),
                 accent = accent,
                 onClick = { scope.launch { store.update { it.copy(soundOn = !it.soundOn) } } },
+            )
+            GlassRow(
+                icon = AppIcons.Bolt,
+                label = "Audio visualiser",
+                sub = "Live output spectrum",
+                accent = accent,
+                onClick = { onDismiss(); onAudioVisualizer() },
+            )
+            GlassRow(
+                icon = AppIcons.Image,
+                label = "Ambient weather",
+                sub = if (config.weatherEnabled) config.weatherCity else "Set a city",
+                accent = accent,
+                onClick = { onDismiss(); onWeather() },
+            )
+            GlassRow(
+                icon = AppIcons.Play,
+                label = "Remote shortcuts",
+                sub = if (config.remoteShortcuts) "Media keys enabled" else "Disabled",
+                accent = accent,
+                onClick = { scope.launch { store.update { it.copy(remoteShortcuts = !it.remoteShortcuts) } } },
+            )
+            GlassRow(
+                icon = AppIcons.Info,
+                label = "Notification centre",
+                sub = "System notifications",
+                accent = accent,
+                onClick = { onDismiss(); onNotifications() },
+            )
+            GlassRow(
+                icon = AppIcons.Apps,
+                label = "Recent apps",
+                sub = "Recently launched",
+                accent = accent,
+                onClick = { onDismiss(); onRecentApps() },
+            )
+            GlassRow(
+                icon = AppIcons.Image,
+                label = "Dynamic theme",
+                sub = if (config.dynamicTheme) "Wallpaper colour" else "Static accent",
+                accent = accent,
+                onClick = { scope.launch { store.update { it.copy(dynamicTheme = !it.dynamicTheme) } } },
             )
             GlassRow(
                 icon = AppIcons.Image,
@@ -142,6 +188,7 @@ internal fun GlassRow(
                 focused = it.hasFocus
             }
             .focusLift(focused, accent, lift = 0.dp, scale = 1.02f, glow = false)
+            .microMotion(index = 21, active = focused)
             .squishPress(),
         shape = ClickableSurfaceDefaults.shape(shape),
         colors = ClickableSurfaceDefaults.colors(

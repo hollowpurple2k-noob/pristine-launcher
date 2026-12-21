@@ -116,10 +116,12 @@ fun ClockSheet(
                         stringResource(R.string.clock_stretch),
                         stringResource(R.string.clock_tall),
                         stringResource(R.string.clock_duo),
+                        "Editorial",
+                        "Instrument",
                     ),
-                    selected = config.clockStyle.coerceIn(0, 3),
+                    selected = config.clockStyle.coerceIn(0, 5),
                     onSelect = { i -> save { it.copy(clockStyle = i) } },
-                    itemWidth = 120.dp,
+                    itemWidth = 100.dp,
                 )
                 Opt(stringResource(R.string.clock_size))
                 GlideTabs(

@@ -1,6 +1,8 @@
 package com.conreo.couchytv.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -44,6 +46,8 @@ const val CLOCK_CLASSIC = 0
 const val CLOCK_STRETCH = 1
 const val CLOCK_TALL = 2
 const val CLOCK_DUO = 3
+const val CLOCK_EDITORIAL = 4
+const val CLOCK_INSTRUMENT = 5
 
 /** Everything that defines how the big clock looks (mirrors the clock* fields of the config). */
 data class ClockSpec(
@@ -96,6 +100,8 @@ fun ClockSpec.heightFrac(): Float {
         CLOCK_STRETCH -> (if (stacked()) 0.46f else 0.24f) * stretchFactor() / 1.7f
         CLOCK_TALL -> (if (stacked()) 0.46f else 0.24f) * stretchFactor() / 1.36f
         CLOCK_DUO -> 0.22f
+        CLOCK_EDITORIAL -> 0.24f
+        CLOCK_INSTRUMENT -> 0.22f
         else -> if (stacked()) 0.38f else 0.20f
     }
     return (base * s + if (date) 0.04f else 0f).coerceIn(0.12f, 0.7f)
@@ -194,6 +200,22 @@ fun StyledClock(
 
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         when (spec.style) {
+            CLOCK_EDITORIAL -> {
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.Center) {
+                    Digits(hourText, Inter, FontWeight.Light, 142f * scale, fill, -5f)
+                    Digits(minuteText, Inter, FontWeight.SemiBold, 142f * scale, fill, -5f)
+                }
+                Spacer(Modifier.height(10.dp))
+                Box(Modifier.width(104.dp).height(2.dp).background(base.copy(alpha = 0.9f)))
+            }
+            CLOCK_INSTRUMENT -> {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Digits(hourText + ":" + minuteText, FontFamily.Monospace, FontWeight.Medium, 112f * scale, fill, -2f)
+                    Spacer(Modifier.height(8.dp))
+                    Text("SYSTEM TIME / LIVE", color = Color.White.copy(alpha = 0.65f),
+                        style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, letterSpacing = 2.sp))
+                }
+            }
             CLOCK_DUO -> {
                 val seconds = (now / 1000L % 60L).toInt()
                 val minuteBrush = Brush.verticalGradient(

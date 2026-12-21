@@ -835,6 +835,29 @@ private fun LauncherSettingsSubscreen(
         }
     }
 
+    fun saveProfile(name: String) {
+        scope.launch {
+            val snapshot = format.encodeToString(
+                LauncherConfig.serializer(),
+                config.copy(profiles = emptyMap(), activeProfile = name),
+            )
+            store.update { it.copy(profiles = it.profiles + (name to snapshot), activeProfile = name) }
+            Actions.toast(context, name + " profile saved")
+        }
+    }
+
+    fun loadProfile(name: String) {
+        val snapshot = config.profiles[name] ?: return
+        val restored = runCatching {
+            format.decodeFromString(LauncherConfig.serializer(), snapshot)
+        }.getOrNull() ?: return
+        scope.launch {
+            store.update {
+                restored.copy(profiles = it.profiles, activeProfile = name, knownApps = it.knownApps, setupDone = true)
+            }
+            Actions.toast(context, name + " profile loaded")
+        }
+    }
     val loadPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -866,6 +889,24 @@ private fun LauncherSettingsSubscreen(
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(bottom = 12.dp, start = 8.dp),
         )
+        SectionLabel("HOME-SCREEN PROFILES")
+        Text(
+            "Active: " + config.activeProfile,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 12.dp, bottom = 4.dp),
+        )
+        listOf("Home", "Cinema", "Guest").forEach { profileName ->
+            val saved = profileName in config.profiles
+            SettingsItem(
+                selected = false,
+                onClick = { if (saved) loadProfile(profileName) else saveProfile(profileName) },
+                headlineContent = { Text(profileName) },
+                supportingContent = { Text(if (saved) "Select to restore saved layout" else "Select to save current layout") },
+                leadingContent = { Icon(AppIcons.Display, contentDescription = null) },
+                trailingContent = { if (config.activeProfile == profileName) CheckMark(checked = true) },
+            )
+        }
         SettingsItem(
             selected = false,
             onClick = { langScreen = true },

@@ -17,7 +17,10 @@ object Actions {
         val intent = pm.getLeanbackLaunchIntentForPackage(pkg)
             ?: pm.getLaunchIntentForPackage(pkg)
         if (intent != null) {
-            runCatching { context.startActivity(intent) }
+            runCatching {
+                val options = android.app.ActivityOptions.makeCustomAnimation(context, android.R.anim.fade_in, android.R.anim.fade_out)
+                context.startActivity(intent, options.toBundle())
+            }
                 .onFailure { toast(context, context.getString(R.string.toast_cannot_open)) }
         } else toast(context, context.getString(R.string.toast_no_launchable))
     }
@@ -45,6 +48,10 @@ object Actions {
         runCatching { am.killBackgroundProcesses(pkg) }
     }
 
+    fun openNotificationAccessSettings(context: Context) {
+        runCatching { context.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) }
+            .onFailure { openSystemSettings(context) }
+    }
     fun openSystemSettings(context: Context) {
         runCatching { context.startActivity(Intent(Settings.ACTION_SETTINGS)) }
     }

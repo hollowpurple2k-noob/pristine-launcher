@@ -309,6 +309,16 @@ fun LauncherApp(rescanTick: Int) {
             delay(60_000L - System.currentTimeMillis() % 60_000L + 50L)
         }
     }
+    val weatherNow by produceState<com.conreo.couchytv.data.WeatherNow?>(null, config.weatherEnabled, config.weatherCity, resumeTick) {
+        if (!config.weatherEnabled || config.weatherCity.isBlank()) {
+            value = null
+            return@produceState
+        }
+        while (true) {
+            value = withContext(Dispatchers.IO) { com.conreo.couchytv.data.WeatherRepository.fetch(config.weatherCity) }
+            delay(30 * 60_000L)
+        }
+    }
     val date by produceState(initialValue = "", config.dateFormat, locale, resumeTick) {
         val pattern = com.conreo.couchytv.data.DATE_FORMATS
             .getOrElse(config.dateFormat) { "" }
@@ -343,6 +353,19 @@ fun LauncherApp(rescanTick: Int) {
     var menuFor by remember { mutableStateOf<AppEntry?>(null) }
     var movePkg by remember { mutableStateOf<String?>(null) }
     var showSettings by remember { mutableStateOf(false) }
+    var showRecentApps by remember { mutableStateOf(false) }
+    var showNotifications by remember { mutableStateOf(false) }
+    var showWeather by remember { mutableStateOf(false) }
+    var showAudioVisualizer by remember { mutableStateOf(false) }
+
+    fun launchTracked(app: AppEntry) {
+        scope.launch {
+            store.update { current ->
+                current.copy(recentApps = (listOf(app.pkg) + current.recentApps.filterNot { it == app.pkg }).take(10))
+            }
+        }
+        Actions.launchApp(context, app.pkg)
+    }
     var wallpaperVersion by remember { mutableIntStateOf(0) }
 
     // Drop empty sections: an empty row is dead space AND a focus trap that
@@ -356,7 +379,16 @@ fun LauncherApp(rescanTick: Int) {
     val dockApps = remember(categorized) {
         categorized.flatMap { it.second }.distinctBy { it.pkg }
     }
-    val accent = ACCENTS[config.accent.coerceIn(0, ACCENTS.size - 1)]
+    val accent = if (config.dynamicTheme) Ambient.color ?: ACCENTS[config.accent.coerceIn(0, ACCENTS.size - 1)] else ACCENTS[config.accent.coerceIn(0, ACCENTS.size - 1)]
+    LaunchedEffect(config.wallpaperPlaylist, config.wallpaperPlaylistMinutes, config.useVideoWallpaper, config.useBuiltinAerials, config.useCustomWallpaper, config.depthWall) {
+        val plainPreset = !config.useVideoWallpaper && !config.useBuiltinAerials && !config.useCustomWallpaper && config.depthWall.isEmpty()
+        if (config.wallpaperPlaylist && plainPreset) {
+            while (true) {
+                delay(config.wallpaperPlaylistMinutes.coerceIn(5, 180) * 60_000L)
+                store.update { current -> current.copy(wallpaper = (current.wallpaper + 1) % WALLPAPERS.size) }
+            }
+        }
+    }
 
     // ----- display dimensions: size + spacing drive everything, columns
     // are always derived from available width (never a fixed count) -----
@@ -656,6 +688,15 @@ fun LauncherApp(rescanTick: Int) {
                             kick.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.9f, stiffness = 50f))
                         }
                     }
+                    if (config.remoteShortcuts && movePkg == null && event.type == KeyEventType.KeyDown) {
+                        when (event.key) {
+                            Key.MediaPlayPause -> { showRecentApps = true; return@onPreviewKeyEvent true }
+                            Key.MediaStop -> { showNotifications = true; return@onPreviewKeyEvent true }
+                            Key.MediaNext -> { showQuick = true; return@onPreviewKeyEvent true }
+                            Key.MediaPrevious -> { showSearch = true; return@onPreviewKeyEvent true }
+                            else -> Unit
+                        }
+                    }
                     // MENU always opens launcher settings — the only entry point
                     // when the user hides the status bar.
                     if (event.type == KeyEventType.KeyDown && event.key == Key.Menu) {
@@ -814,6 +855,7 @@ fun LauncherApp(rescanTick: Int) {
                         net = net,
                         time = time,
                         date = date,
+                        weather = weatherNow?.let { it.temperatureC.toString() + "°  " + it.description }.orEmpty(),
                         showVpn = config.showVpnButton,
                         glass = config.statusBarGlass,
                         onVpnClick = {
@@ -839,7 +881,7 @@ fun LauncherApp(rescanTick: Int) {
                         intro = introShown,
                         expanded = dockExpanded,
                         onExpandChange = { dockExpanded = it },
-                        onLaunch = { app -> if (movePkg == null) Actions.launchApp(context, app.pkg) },
+                        onLaunch = { app -> if (movePkg == null) launchTracked(app) },
                         onMenu = { app -> if (movePkg == null) menuFor = app },
                     )
                     else -> {
@@ -943,14 +985,14 @@ fun LauncherApp(rescanTick: Int) {
                                     GridSection(
                                         catApps, config, accent, movePkg, moveFocus,
                                         cardWidth, gap, introShown,
-                                        onLaunch = { app -> if (movePkg == null) Actions.launchApp(context, app.pkg) },
+                                        onLaunch = { app -> if (movePkg == null) launchTracked(app) },
                                         onMenu = { app -> if (movePkg == null) menuFor = app },
                                     )
                                 } else {
                                     CarouselSection(
                                         catApps, config, accent, movePkg, moveFocus,
                                         cardWidth, gap,
-                                        onLaunch = { app -> if (movePkg == null) Actions.launchApp(context, app.pkg) },
+                                        onLaunch = { app -> if (movePkg == null) launchTracked(app) },
                                         onMenu = { app -> if (movePkg == null) menuFor = app },
                                     )
                                 }
@@ -968,7 +1010,7 @@ fun LauncherApp(rescanTick: Int) {
                     app = app,
                     isHidden = app.pkg in config.hidden,
                     onDismiss = { menuFor = null },
-                    onOpen = { menuFor = null; Actions.launchApp(context, app.pkg) },
+                    onOpen = { menuFor = null; launchTracked(app) },
                     onMove = { menuFor = null; movePkg = app.pkg },
                     onToggleHide = {
                         menuFor = null
@@ -1041,14 +1083,47 @@ fun LauncherApp(rescanTick: Int) {
                     onIdleNow = { idle = true },
                     onOpenSettings = { showSettings = true },
                     onNetwork = { Actions.openNetworkSettings(context) },
+                    onRecentApps = { showRecentApps = true },
+                    onNotifications = { showNotifications = true },
+                    onWeather = { showWeather = true },
+                    onAudioVisualizer = { showAudioVisualizer = true },
                     onDismiss = { showQuick = false },
+                )
+            }
+            if (showAudioVisualizer) {
+                AudioVisualizerSheet(
+                    accent = accent,
+                    onDismiss = { showAudioVisualizer = false },
+                )
+            }
+            if (showWeather) {
+                WeatherSheet(
+                    currentCity = config.weatherCity,
+                    enabled = config.weatherEnabled,
+                    onSave = { city, enabled -> scope.launch { store.update { it.copy(weatherCity = city, weatherEnabled = enabled) } } },
+                    onDismiss = { showWeather = false },
+                )
+            }
+            if (showNotifications) {
+                NotificationCenterSheet(
+                    accent = accent,
+                    onOpenSettings = { Actions.openNotificationAccessSettings(context) },
+                    onDismiss = { showNotifications = false },
+                )
+            }
+            if (showRecentApps) {
+                RecentAppsSheet(
+                    apps = config.recentApps.mapNotNull { pkg -> apps.firstOrNull { it.pkg == pkg } },
+                    accent = accent,
+                    onLaunch = { app -> showRecentApps = false; launchTracked(app) },
+                    onDismiss = { showRecentApps = false },
                 )
             }
             if (showSearch) {
                 SearchOverlay(
                     apps = apps,
                     accent = accent,
-                    onLaunch = { a -> Actions.launchApp(context, a.pkg) },
+                    onLaunch = { a -> launchTracked(a) },
                     onDismiss = { showSearch = false },
                 )
             }
