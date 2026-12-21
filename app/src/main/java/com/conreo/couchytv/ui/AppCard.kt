@@ -98,6 +98,7 @@ fun AppCard(
                 focused = it.hasFocus
             }
             .focusLift(focused, Ambient.color ?: accent, glow = fancy)
+            .microMotion(index = (app.pkg.hashCode() and Int.MAX_VALUE) % 100, active = focused)
             .squishPress()
             .onPreviewKeyEvent { e ->
                 val select = e.key == Key.DirectionCenter || e.key == Key.Enter ||
