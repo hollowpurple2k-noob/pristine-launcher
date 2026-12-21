@@ -82,6 +82,8 @@ data class LauncherConfig(
     /** video wallpaper playback speed: index into VIDEO_SPEEDS */
     val videoSpeed: Int = 3, // 1x
     val accent: Int = 0,
+    /** Derive the active accent from the selected depth wallpaper when available. */
+    val dynamicTheme: Boolean = false,
     val h24: Boolean = true,
     val showHidden: Boolean = false,
     val setupDone: Boolean = false,
