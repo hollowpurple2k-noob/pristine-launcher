@@ -99,6 +99,13 @@ fun QuickPanel(
             )
             GlassRow(
                 icon = AppIcons.Image,
+                label = "Dynamic theme",
+                sub = if (config.dynamicTheme) "Wallpaper colour" else "Static accent",
+                accent = accent,
+                onClick = { scope.launch { store.update { it.copy(dynamicTheme = !it.dynamicTheme) } } },
+            )
+            GlassRow(
+                icon = AppIcons.Image,
                 label = stringResource(R.string.quick_idle),
                 sub = stringResource(R.string.quick_idle_sub),
                 accent = accent,
