@@ -56,6 +56,7 @@ fun QuickPanel(
     onRecentApps: () -> Unit = {},
     onNotifications: () -> Unit = {},
     onWeather: () -> Unit = {},
+    onAudioVisualizer: () -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val fancy = rememberFancy()
@@ -99,6 +100,13 @@ fun QuickPanel(
                 sub = stringResource(if (config.soundOn) R.string.quick_on else R.string.quick_off),
                 accent = accent,
                 onClick = { scope.launch { store.update { it.copy(soundOn = !it.soundOn) } } },
+            )
+            GlassRow(
+                icon = AppIcons.Bolt,
+                label = "Audio visualiser",
+                sub = "Live output spectrum",
+                accent = accent,
+                onClick = { onDismiss(); onAudioVisualizer() },
             )
             GlassRow(
                 icon = AppIcons.Image,
