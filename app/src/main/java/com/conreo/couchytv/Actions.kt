@@ -45,6 +45,10 @@ object Actions {
         runCatching { am.killBackgroundProcesses(pkg) }
     }
 
+    fun openNotificationAccessSettings(context: Context) {
+        runCatching { context.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) }
+            .onFailure { openSystemSettings(context) }
+    }
     fun openSystemSettings(context: Context) {
         runCatching { context.startActivity(Intent(Settings.ACTION_SETTINGS)) }
     }
