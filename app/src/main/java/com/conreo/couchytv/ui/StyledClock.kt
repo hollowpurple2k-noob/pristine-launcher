@@ -44,6 +44,8 @@ const val CLOCK_CLASSIC = 0
 const val CLOCK_STRETCH = 1
 const val CLOCK_TALL = 2
 const val CLOCK_DUO = 3
+const val CLOCK_EDITORIAL = 4
+const val CLOCK_INSTRUMENT = 5
 
 /** Everything that defines how the big clock looks (mirrors the clock* fields of the config). */
 data class ClockSpec(
@@ -194,6 +196,22 @@ fun StyledClock(
 
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         when (spec.style) {
+            CLOCK_EDITORIAL -> {
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.Center) {
+                    Digits(hourText, Inter, FontWeight.Light, 142f * scale, fill, -5f)
+                    Digits(minuteText, Inter, FontWeight.SemiBold, 142f * scale, fill, -5f)
+                }
+                Spacer(Modifier.height(10.dp))
+                Box(Modifier.width(104.dp).height(2.dp).background(base.copy(alpha = 0.9f)))
+            }
+            CLOCK_INSTRUMENT -> {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Digits(hourText + ":" + minuteText, FontFamily.Monospace, FontWeight.Medium, 112f * scale, fill, -2f)
+                    Spacer(Modifier.height(8.dp))
+                    Text("SYSTEM TIME / LIVE", color = Color.White.copy(alpha = 0.65f),
+                        style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, letterSpacing = 2.sp))
+                }
+            }
             CLOCK_DUO -> {
                 val seconds = (now / 1000L % 60L).toInt()
                 val minuteBrush = Brush.verticalGradient(
