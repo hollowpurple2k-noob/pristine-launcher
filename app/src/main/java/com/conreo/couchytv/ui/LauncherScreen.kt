@@ -356,7 +356,7 @@ fun LauncherApp(rescanTick: Int) {
     val dockApps = remember(categorized) {
         categorized.flatMap { it.second }.distinctBy { it.pkg }
     }
-    val accent = ACCENTS[config.accent.coerceIn(0, ACCENTS.size - 1)]
+    val accent = if (config.dynamicTheme) Ambient.color ?: ACCENTS[config.accent.coerceIn(0, ACCENTS.size - 1)] else ACCENTS[config.accent.coerceIn(0, ACCENTS.size - 1)]
 
     // ----- display dimensions: size + spacing drive everything, columns
     // are always derived from available width (never a fixed count) -----
