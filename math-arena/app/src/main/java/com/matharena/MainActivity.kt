@@ -45,7 +45,7 @@ private class MathArenaView(context:android.content.Context):View(context) {
 
     override fun onDraw(canvas:Canvas) {
         super.onDraw(canvas)
-        cx=width/2f;cy=height*.53f;radius=min(width*.34f,height*.37f)
+        cx=width/2f;cy=height*.53f;radius=min(min(width*.44f,height*.43f),420f)
         val now=System.currentTimeMillis()
         val dt=if(last==0L).016f else ((now-last)/1000f).coerceIn(0f,.035f)
         last=now
@@ -163,8 +163,8 @@ private class MathArenaView(context:android.content.Context):View(context) {
             if(f.stun>0){f.vx*=.97f;f.vy*=.97f}
             f.x+=f.vx*dt;f.y+=f.vy*dt
             val dx=f.x-cx;val dy=f.y-cy;val d=hypot(dx,dy)
-            if(d>radius-25f){
-                val nx=dx/d;val ny=dy/d;f.x=cx+nx*(radius-25f);f.y=cy+ny*(radius-25f)
+            if(d>radius-23f){
+                val nx=dx/d;val ny=dy/d;f.x=cx+nx*(radius-23f);f.y=cy+ny*(radius-23f)
                 val dot=f.vx*nx+f.vy*ny;f.vx-=2*dot*nx;f.vy-=2*dot*ny
                 f.vx+=random.nextFloat()*24f-12f;f.vy+=random.nextFloat()*24f-12f
                 f.energy=(f.energy+1f).coerceAtMost(15f);burst(f.x,f.y,f.spec.color,7)
@@ -178,6 +178,24 @@ private class MathArenaView(context:android.content.Context):View(context) {
                     val damage=(2*f.burnStacks).coerceAtMost(12).toFloat()
                     damage(enemy,damage,"EMBER BURN",f,now);f.burnStacks=(f.burnStacks+1).coerceAtMost(6)
                 }
+            }
+        }
+        // Fighters have compact circular hitboxes and exchange momentum on contact.
+        val first=fighters[0];val second=fighters[1]
+        if(first.hp>0f&&second.hp>0f){
+            val dx=second.x-first.x;val dy=second.y-first.y
+            val dist=hypot(dx,dy).coerceAtLeast(.001f);val minDist=46f
+            if(dist<minDist){
+                val nx=dx/dist;val ny=dy/dist;val overlap=minDist-dist
+                first.x-=nx*overlap*.5f;first.y-=ny*overlap*.5f
+                second.x+=nx*overlap*.5f;second.y+=ny*overlap*.5f
+                val relative=(second.vx-first.vx)*nx+(second.vy-first.vy)*ny
+                if(relative<0f){
+                    val impulse=-1.82f*relative/2f
+                    first.vx-=impulse*nx;first.vy-=impulse*ny
+                    second.vx+=impulse*nx;second.vy+=impulse*ny
+                }
+                burst((first.x+second.x)/2f,(first.y+second.y)/2f,Color.WHITE,5)
             }
         }
         val shotIt=projectiles.iterator()
@@ -209,7 +227,8 @@ private class MathArenaView(context:android.content.Context):View(context) {
     }
     private fun drawFighter(c:Canvas,f:Fighter,i:Int){
         val x=f.x.roundToInt().toFloat();val y=f.y.roundToInt().toFloat();val heat=f.spec.key=="heat"
-        paint.color=Color.argb(40,Color.red(f.spec.color),Color.green(f.spec.color),Color.blue(f.spec.color));c.drawRect(x-25,y-30,x+25,y+43,paint)
+        paint.color=Color.argb(35,Color.red(f.spec.color),Color.green(f.spec.color),Color.blue(f.spec.color));c.drawCircle(x,y,23f,paint)
+        paint.style=Paint.Style.STROKE;paint.strokeWidth=2f;paint.color=Color.argb(190,Color.red(f.spec.color),Color.green(f.spec.color),Color.blue(f.spec.color));c.drawCircle(x,y,23f,paint);paint.style=Paint.Style.FILL
         paint.color=if(heat)Color.rgb(255,180,65) else Color.rgb(232,200,181);c.drawRect(x-13,y-25,x+13,y-3,paint)
         paint.color=if(heat)Color.rgb(242,77,35) else Color.rgb(235,239,250);c.drawRect(x-16,y-31,x+16,y-23,paint)
         if(heat){paint.color=Color.rgb(255,102,30);c.drawRect(x-16,y-39,x-7,y-27,paint);c.drawRect(x+7,y-39,x+16,y-27,paint)}
