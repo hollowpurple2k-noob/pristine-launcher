@@ -17,8 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
+import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import androidx.compose.runtime.Composable
 import com.conreo.couchytv.data.AppEntry
@@ -34,7 +36,7 @@ fun RecentAppsSheet(
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(24.dp),
-            color = Color(0xF21B1E24),
+            colors = SurfaceDefaults.colors(containerColor = Color(0xF21B1E24)),
             modifier = Modifier.width(620.dp),
         ) {
             Column(
@@ -49,8 +51,8 @@ fun RecentAppsSheet(
                         items(apps, key = { it.pkg }) { app ->
                             Surface(
                                 onClick = { onLaunch(app) },
-                                shape = RoundedCornerShape(14.dp),
-                                color = Color.White.copy(alpha = 0.07f),
+                                shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(14.dp)),
+                                colors = ClickableSurfaceDefaults.colors(containerColor = Color.White.copy(alpha = 0.07f), focusedContainerColor = Color.White.copy(alpha = 0.16f)),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Row(
@@ -74,8 +76,8 @@ fun RecentAppsSheet(
                 }
                 Surface(
                     onClick = onDismiss,
-                    shape = RoundedCornerShape(12.dp),
-                    color = accent.copy(alpha = 0.18f),
+                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
+                    colors = ClickableSurfaceDefaults.colors(containerColor = accent.copy(alpha = 0.18f), focusedContainerColor = accent.copy(alpha = 0.32f)),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text("Close", color = Color.White, modifier = Modifier.padding(12.dp))
