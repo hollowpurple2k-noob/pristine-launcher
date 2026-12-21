@@ -17,7 +17,7 @@ class MainActivity : Activity() {
 
 private data class Fighter(val name:String,val color:Int,var hp:Float=40f,var energy:Float=0f,
     var x:Float=0f,var y:Float=0f,var vx:Float=150f,var vy:Float=110f,
-    var infinityUntil:Long=0,var blueUntil:Long=0,var auraUntil:Long=0,var burnTick:Long=0)
+    var infinityUntil:Long=0,var blueUntil:Long=0,var auraUntil:Long=0,var burnTick:Long=0,var burnStacks:Int=0)
 private data class Shot(var x:Float,var y:Float,var vx:Float,var vy:Float,var owner:Int,var end:Long)
 private data class Spark(var x:Float,var y:Float,var vx:Float,var vy:Float,var life:Float,var color:Int)
 
@@ -83,7 +83,7 @@ private class Arena:View {
             if(hypot(s.x-target.x,s.y-target.y)<27&&target.hp>0){damage(target,15f,"FIREBALL",now);burst(s.x,s.y,h.color,20);si.remove()}
             else if(now>s.end)si.remove()
         }
-        if(now<h.auraUntil&&hypot(g.x-h.x,g.y-h.y)<r*.18f&&now>h.burnTick){h.burnTick=now+1000;damage(g,2f,"EMBER BURN",now)}
+        if(now<h.auraUntil&&hypot(g.x-h.x,g.y-h.y)<r*.18f&&now>h.burnTick){h.burnTick=now+1000;damage(g,2f*h.burnStacks,"EMBER BURN",now);h.burnStacks=(h.burnStacks+1).coerceAtMost(6)}
         val it=sparks.iterator()
         while(it.hasNext()){val s=it.next();s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;if(s.life<=0)it.remove()}
         if(g.hp<=0)finish("HEATBLAST WINS")
@@ -96,7 +96,7 @@ private class Arena:View {
             else if(v.energy>=4&&v.infinityUntil==0L&&rnd.nextFloat()<.38f){v.energy-=4;v.infinityUntil=Long.MAX_VALUE;burst(v.x,v.y,v.color,25);say("INFINITY — ATTACKS NEGATED",now)}
             else if(v.energy>=6&&d<r*.9f){v.energy-=6;damage(enemy,20f,"RED",now);burst(enemy.x,enemy.y,v.color,28);say("CURSED TECHNIQUE: RED  −20",now)}
         } else {
-            if(v.energy>=10&&rnd.nextFloat()<.35f){v.energy-=10;v.auraUntil=now+3000;v.burnTick=now+1000;burst(v.x,v.y,v.color,28);say("OVERDRIVE — EMBER AURA",now)}
+            if(v.energy>=10&&rnd.nextFloat()<.35f){v.energy-=10;v.auraUntil=now+3000;v.burnTick=now+1000;v.burnStacks=1;burst(v.x,v.y,v.color,28);say("OVERDRIVE — EMBER AURA",now)}
             else if(v.energy>=8){v.energy-=8;damage(g,10f,"SHOCKWAVE",now);burst(v.x,v.y,v.color,34);say("THERMAL SHOCKWAVE  −10",now)}
             else if(v.energy>=5&&d<r){v.energy-=5;val a=atan2(enemy.y-v.y,enemy.x-v.x);shots.add(Shot(v.x,v.y,cos(a)*420,sin(a)*420,1,now+2200));say("FIREBALL LAUNCHED",now)}
         }
@@ -150,7 +150,7 @@ private class Arena:View {
         if(e.action==MotionEvent.ACTION_DOWN){
             if(help){help=false;return true}
             if(paused){paused=false;return true}
-            if(winner.isNotEmpty()){g.hp=40f;h.hp=40f;g.energy=0f;h.energy=0f;g.infinityUntil=0;g.blueUntil=0;h.blueUntil=0;h.auraUntil=0;shots.clear();sparks.clear();winner="";reset();return true}
+            if(winner.isNotEmpty()){g.hp=40f;h.hp=40f;g.energy=0f;h.energy=0f;g.infinityUntil=0;g.blueUntil=0;h.blueUntil=0;h.auraUntil=0;h.burnStacks=0;shots.clear();sparks.clear();winner="";reset();return true}
             if(e.y>height-70&&e.x>width-160)help=true
             else if(e.y>height-70&&e.x<width/2)paused=true
             invalidate();return true
