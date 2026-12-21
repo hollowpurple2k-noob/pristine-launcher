@@ -98,6 +98,8 @@ fun ClockSpec.heightFrac(): Float {
         CLOCK_STRETCH -> (if (stacked()) 0.46f else 0.24f) * stretchFactor() / 1.7f
         CLOCK_TALL -> (if (stacked()) 0.46f else 0.24f) * stretchFactor() / 1.36f
         CLOCK_DUO -> 0.22f
+        CLOCK_EDITORIAL -> 0.24f
+        CLOCK_INSTRUMENT -> 0.22f
         else -> if (stacked()) 0.38f else 0.20f
     }
     return (base * s + if (date) 0.04f else 0f).coerceIn(0.12f, 0.7f)
