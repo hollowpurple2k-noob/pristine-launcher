@@ -11,7 +11,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.decorView.systemUiVisibility = 5894 or 1024 or 512
-        setContentView(Arena())
+        setContentView(Arena(this))
     }
 }
 
@@ -21,7 +21,7 @@ private data class Fighter(val name:String,val color:Int,var hp:Float=40f,var en
 private data class Shot(var x:Float,var y:Float,var vx:Float,var vy:Float,var owner:Int,var end:Long)
 private data class Spark(var x:Float,var y:Float,var vx:Float,var vy:Float,var life:Float,var color:Int)
 
-private class Arena:View {
+private class Arena(context: android.content.Context):View(context) {
     private val p=Paint(3)
     private val g=Fighter("SATORU GOJO",Color.rgb(142,132,255))
     private val h=Fighter("HEATBLAST",Color.rgb(255,105,35),vx=-140f,vy=-100f)
