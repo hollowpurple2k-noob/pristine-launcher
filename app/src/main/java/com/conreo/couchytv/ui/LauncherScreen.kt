@@ -356,6 +356,7 @@ fun LauncherApp(rescanTick: Int) {
     var showRecentApps by remember { mutableStateOf(false) }
     var showNotifications by remember { mutableStateOf(false) }
     var showWeather by remember { mutableStateOf(false) }
+    var showAudioVisualizer by remember { mutableStateOf(false) }
 
     fun launchTracked(app: AppEntry) {
         scope.launch {
@@ -1085,7 +1086,14 @@ fun LauncherApp(rescanTick: Int) {
                     onRecentApps = { showRecentApps = true },
                     onNotifications = { showNotifications = true },
                     onWeather = { showWeather = true },
+                    onAudioVisualizer = { showAudioVisualizer = true },
                     onDismiss = { showQuick = false },
+                )
+            }
+            if (showAudioVisualizer) {
+                AudioVisualizerSheet(
+                    accent = accent,
+                    onDismiss = { showAudioVisualizer = false },
                 )
             }
             if (showWeather) {
