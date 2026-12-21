@@ -22,6 +22,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
+import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.conreo.couchytv.data.WeatherNow
 import com.conreo.couchytv.data.WeatherRepository
@@ -44,7 +45,7 @@ fun WeatherSheet(
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(22.dp),
-            color = Color(0xF21B1E24),
+            colors = SurfaceDefaults.colors(containerColor = Color(0xF21B1E24)),
             modifier = Modifier.width(520.dp),
         ) {
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
