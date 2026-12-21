@@ -344,6 +344,7 @@ fun LauncherApp(rescanTick: Int) {
     var movePkg by remember { mutableStateOf<String?>(null) }
     var showSettings by remember { mutableStateOf(false) }
     var showRecentApps by remember { mutableStateOf(false) }
+    var showNotifications by remember { mutableStateOf(false) }
 
     fun launchTracked(app: AppEntry) {
         scope.launch {
@@ -1061,7 +1062,15 @@ fun LauncherApp(rescanTick: Int) {
                     onOpenSettings = { showSettings = true },
                     onNetwork = { Actions.openNetworkSettings(context) },
                     onRecentApps = { showRecentApps = true },
+                    onNotifications = { showNotifications = true },
                     onDismiss = { showQuick = false },
+                )
+            }
+            if (showNotifications) {
+                NotificationCenterSheet(
+                    accent = accent,
+                    onOpenSettings = { Actions.openNotificationAccessSettings(context) },
+                    onDismiss = { showNotifications = false },
                 )
             }
             if (showRecentApps) {
