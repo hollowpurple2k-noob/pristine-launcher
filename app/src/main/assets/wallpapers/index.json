@@ -108,5 +108,26 @@
     "theme": "Peaks",
     "bg": "wallpapers/peaks_sunset_bg.webp",
     "fg": "wallpapers/peaks_sunset_fg.webp"
+  },
+  {
+    "id": "calm_lake",
+    "name": "Still Lake",
+    "theme": "Calm",
+    "bg": "wallpapers/calm_lake_bg.webp",
+    "fg": "wallpapers/calm_lake_fg.webp"
+  },
+  {
+    "id": "cars_r8",
+    "name": "R8 at Dusk",
+    "theme": "Cars",
+    "bg": "wallpapers/cars_r8_bg.webp",
+    "fg": "wallpapers/cars_r8_fg.webp"
+  },
+  {
+    "id": "surreal_infrared",
+    "name": "Infrared Meadow",
+    "theme": "Surreal",
+    "bg": "wallpapers/surreal_infrared_bg.webp",
+    "fg": "wallpapers/surreal_infrared_fg.webp"
   }
 ]
