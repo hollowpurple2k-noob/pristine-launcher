@@ -91,7 +91,13 @@ private class Arena:View {
     }
     private fun choose(v:Fighter,targetIndex:Int,now:Long){
         val enemy=f[targetIndex];val d=hypot(enemy.x-v.x,enemy.y-v.y)
+        if(v===h && now<g.blueUntil)return
         if(v===g){
+            if(v.infinityUntil==Long.MAX_VALUE){
+                if(v.energy>=6&&d<r*.9f){v.infinityUntil=0;v.energy-=6;damage(enemy,20f,"RED",now);burst(enemy.x,enemy.y,v.color,28);say("INFINITY ENDS — RED  −20",now)}
+                else if(v.energy>=10&&d<r*.68f){v.infinityUntil=0;v.energy-=10;enemy.blueUntil=now+10000;enemy.vx*=.1f;enemy.vy*=.1f;burst(cx,cy,v.color,30);say("INFINITY ENDS — BLUE",now)}
+                return
+            }
             if(v.energy>=10&&d<r*.68f&&rnd.nextFloat()<.38f){v.energy-=10;enemy.blueUntil=now+10000;enemy.vx*=.1f;enemy.vy*=.1f;burst(cx,cy,v.color,30);say("BLUE — ENEMY PULLED TO CENTRE",now)}
             else if(v.energy>=4&&v.infinityUntil==0L&&rnd.nextFloat()<.38f){v.energy-=4;v.infinityUntil=Long.MAX_VALUE;burst(v.x,v.y,v.color,25);say("INFINITY — ATTACKS NEGATED",now)}
             else if(v.energy>=6&&d<r*.9f){v.energy-=6;damage(enemy,20f,"RED",now);burst(enemy.x,enemy.y,v.color,28);say("CURSED TECHNIQUE: RED  −20",now)}
