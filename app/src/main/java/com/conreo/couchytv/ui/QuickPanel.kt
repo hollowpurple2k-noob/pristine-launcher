@@ -53,6 +53,7 @@ fun QuickPanel(
     onIdleNow: () -> Unit,
     onOpenSettings: () -> Unit,
     onNetwork: () -> Unit,
+    onRecentApps: () -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val fancy = rememberFancy()
@@ -96,6 +97,13 @@ fun QuickPanel(
                 sub = stringResource(if (config.soundOn) R.string.quick_on else R.string.quick_off),
                 accent = accent,
                 onClick = { scope.launch { store.update { it.copy(soundOn = !it.soundOn) } } },
+            )
+            GlassRow(
+                icon = AppIcons.Apps,
+                label = "Recent apps",
+                sub = "Recently launched",
+                accent = accent,
+                onClick = { onDismiss(); onRecentApps() },
             )
             GlassRow(
                 icon = AppIcons.Image,
