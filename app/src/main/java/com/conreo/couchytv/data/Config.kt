@@ -94,6 +94,9 @@ data class LauncherConfig(
     val wallpaperPlaylistMinutes: Int = 30,
     /** Media-key shortcuts for the remote control. */
     val remoteShortcuts: Boolean = true,
+    /** Optional city-based weather; empty city disables the ambient chip. */
+    val weatherCity: String = "",
+    val weatherEnabled: Boolean = false,
     val h24: Boolean = true,
     val showHidden: Boolean = false,
     val setupDone: Boolean = false,
