@@ -54,6 +54,7 @@ fun QuickPanel(
     onOpenSettings: () -> Unit,
     onNetwork: () -> Unit,
     onRecentApps: () -> Unit = {},
+    onNotifications: () -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val fancy = rememberFancy()
@@ -97,6 +98,13 @@ fun QuickPanel(
                 sub = stringResource(if (config.soundOn) R.string.quick_on else R.string.quick_off),
                 accent = accent,
                 onClick = { scope.launch { store.update { it.copy(soundOn = !it.soundOn) } } },
+            )
+            GlassRow(
+                icon = AppIcons.Info,
+                label = "Notification centre",
+                sub = "System notifications",
+                accent = accent,
+                onClick = { onDismiss(); onNotifications() },
             )
             GlassRow(
                 icon = AppIcons.Apps,
