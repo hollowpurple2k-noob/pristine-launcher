@@ -343,6 +343,16 @@ fun LauncherApp(rescanTick: Int) {
     var menuFor by remember { mutableStateOf<AppEntry?>(null) }
     var movePkg by remember { mutableStateOf<String?>(null) }
     var showSettings by remember { mutableStateOf(false) }
+    var showRecentApps by remember { mutableStateOf(false) }
+
+    fun launchTracked(app: AppEntry) {
+        scope.launch {
+            store.update { current ->
+                current.copy(recentApps = (listOf(app.pkg) + current.recentApps.filterNot { it == app.pkg }).take(10))
+            }
+        }
+        Actions.launchApp(context, app.pkg)
+    }
     var wallpaperVersion by remember { mutableIntStateOf(0) }
 
     // Drop empty sections: an empty row is dead space AND a focus trap that
@@ -848,7 +858,7 @@ fun LauncherApp(rescanTick: Int) {
                         intro = introShown,
                         expanded = dockExpanded,
                         onExpandChange = { dockExpanded = it },
-                        onLaunch = { app -> if (movePkg == null) Actions.launchApp(context, app.pkg) },
+                        onLaunch = { app -> if (movePkg == null) launchTracked(app) },
                         onMenu = { app -> if (movePkg == null) menuFor = app },
                     )
                     else -> {
@@ -1050,14 +1060,23 @@ fun LauncherApp(rescanTick: Int) {
                     onIdleNow = { idle = true },
                     onOpenSettings = { showSettings = true },
                     onNetwork = { Actions.openNetworkSettings(context) },
+                    onRecentApps = { showRecentApps = true },
                     onDismiss = { showQuick = false },
+                )
+            }
+            if (showRecentApps) {
+                RecentAppsSheet(
+                    apps = config.recentApps.mapNotNull { pkg -> apps.firstOrNull { it.pkg == pkg } },
+                    accent = accent,
+                    onLaunch = { app -> showRecentApps = false; launchTracked(app) },
+                    onDismiss = { showRecentApps = false },
                 )
             }
             if (showSearch) {
                 SearchOverlay(
                     apps = apps,
                     accent = accent,
-                    onLaunch = { a -> Actions.launchApp(context, a.pkg) },
+                    onLaunch = { a -> launchTracked(a) },
                     onDismiss = { showSearch = false },
                 )
             }
